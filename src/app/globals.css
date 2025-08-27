@@ -159,18 +159,21 @@
 }
 
 @layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground m-0 p-0;
+    margin: 0;
+    padding: 0;
+  }
+
   /* Ensure proper container centering */
   .container {
     margin-left: auto;
     margin-right: auto;
     padding-left: 1rem;
     padding-right: 1rem;
-  }
-
-  /* Fix body alignment issues */
-  body {
-    margin: 0;
-    padding: 0;
   }
 }
 
