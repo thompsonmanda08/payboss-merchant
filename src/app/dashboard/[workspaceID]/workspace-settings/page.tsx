@@ -20,14 +20,14 @@ export default async function ManageWorkspacePage({ params }: PageProps) {
     systemRolesResponse,
     workspaceResponse,
     workspaceMembers,
-    walletHistory,
+    // walletHistory,
   ] = await Promise.all([
     getAllUsers(),
     getWorkspaceRoles(),
     getUserAccountRoles(),
     getWorkspaceDetails(workspaceID),
     getWorkspaceMembers(workspaceID),
-    getWalletPrefundHistory(workspaceID),
+    // getWalletPrefundHistory(workspaceID),
   ]);
 
   return (
@@ -36,7 +36,7 @@ export default async function ManageWorkspacePage({ params }: PageProps) {
         allUsers={allUsersData?.data?.users}
         selectedWorkspace={workspaceResponse?.data || {}}
         systemRoles={systemRolesResponse?.data?.system_roles}
-        walletHistory={walletHistory?.data?.data}
+        // walletHistory={walletHistory?.data?.data}
         workspaceID={workspaceID}
         workspaceMembers={workspaceMembers?.data?.users}
         workspaceRoles={workspaceRolesResponse?.data?.workspace_role}

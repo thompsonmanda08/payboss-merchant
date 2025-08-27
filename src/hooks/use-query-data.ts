@@ -174,10 +174,16 @@ export const useBatchDetails = ({
     staleTime: Infinity,
   });
 
-export const useWalletPrefundHistory = (workspaceID: string) =>
+export const useWalletPrefundHistory = ({
+  workspaceID,
+  filters,
+}: {
+  workspaceID: string;
+  filters: DateRangeFilter;
+}) =>
   useQuery({
-    queryKey: [QUERY_KEYS.WALLET_HISTORY, workspaceID],
-    queryFn: async () => await getWalletPrefundHistory(workspaceID),
+    queryKey: [QUERY_KEYS.WALLET_HISTORY, filters, workspaceID],
+    queryFn: async () => await getWalletPrefundHistory(workspaceID, filters),
     refetchOnMount: true,
     staleTime: Infinity,
   });

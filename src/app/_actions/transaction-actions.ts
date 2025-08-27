@@ -232,12 +232,14 @@ export async function submitBatchForApproval(
 
 export async function getWalletPrefundHistory(
   workspaceID: string,
+  filters?: DateRangeFilter,
 ): Promise<APIResponse> {
   if (!workspaceID) {
     return handleBadRequest('Workspace ID is required');
   }
 
-  const url = `merchant/workspace/${workspaceID}/wallet/prefund/history`;
+  // const url = `merchant/workspace/${workspaceID}/wallet/prefund/history`;
+  const url = `merchant/workspace/${workspaceID}/wallet/prefund/history??start_date=${filters?.start_date}&end_date=${filters?.end_date}&page=${filters?.page}&limit=${filters?.limit}`;
 
   try {
     const res = await authenticatedApiClient({ url });

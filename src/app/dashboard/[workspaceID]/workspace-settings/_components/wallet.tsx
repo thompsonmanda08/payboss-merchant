@@ -1,9 +1,16 @@
 import { Paperclip as PaperClipIcon } from 'lucide-react';
-import { Chip, Tooltip, useDisclosure, addToast, Divider } from '@heroui/react';
+import {
+  Chip,
+  Tooltip,
+  useDisclosure,
+  addToast,
+  Divider,
+  Pagination,
+} from '@heroui/react';
 import { getLocalTimeZone, today } from '@internationalized/date';
 import { useQueryClient } from '@tanstack/react-query';
 import { formatDistance } from 'date-fns';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { uploadFile } from '@/app/_actions/pocketbase-actions';
 import {
@@ -26,10 +33,17 @@ import DateSelectField from '@/components/ui/date-select-field';
 import { Input } from '@/components/ui/input-field';
 import { Skeleton } from '@/components/ui/skeleton';
 import useWalletStore from '@/context/wallet-store';
-import { useWorkspaceInit } from '@/hooks/use-query-data';
+import {
+  useWalletPrefundHistory,
+  useWorkspaceInit,
+} from '@/hooks/use-query-data';
 import { QUERY_KEYS, TASK_TYPE, WORKSPACE_TYPES } from '@/lib/constants';
 import { capitalize, cn, formatCurrency, formatDate } from '@/lib/utils';
-import { WorkspaceSession } from '@/types';
+import {
+  DateRangeFilter,
+  WorkspaceSession,
+  Pagination as PaginationType,
+} from '@/types';
 
 function Wallet({
   workspaceID,
@@ -37,25 +51,55 @@ function Wallet({
   balance,
   hideHistory,
   removeWrapper,
-  transactionData,
+  // transactionData,
 }: {
   workspaceID: string;
   workspaceName: string;
   balance: number;
   hideHistory?: boolean;
   removeWrapper?: boolean;
-  transactionData?: any;
+  // transactionData?: any;
 }) {
   const queryClient = useQueryClient();
+
+  const thirtyDaysAgoDate = new Date();
+  thirtyDaysAgoDate.setDate(thirtyDaysAgoDate.getDate() - 30);
+  const start_date = formatDate(thirtyDaysAgoDate, 'YYYY-MM-DD');
+  const end_date = formatDate(new Date(), 'YYYY-MM-DD');
+
+  const [filters, setFilters] = useState<PaginationType & DateRangeFilter>({
+    start_date: start_date,
+    end_date: end_date,
+    page: 1,
+    limit: 10,
+  });
+
+  const updateFilters = useCallback(
+    (fields: Partial<typeof filters>) => {
+      setFilters((prev) => ({ ...prev, ...fields }));
+    },
+    [filters],
+  );
+
+  const { data: defaultWalletHistory, isLoading: isLoadingHistory } =
+    useWalletPrefundHistory({
+      workspaceID,
+      filters,
+    });
+
+  const transactionData = defaultWalletHistory?.data?.data || [];
+  const pagination = {
+    page: filters.page,
+    limit: filters.limit,
+    ...defaultWalletHistory?.data?.pagination,
+  };
 
   const { data: workspaceInit } = useWorkspaceInit(workspaceID);
   const session = workspaceInit?.data as WorkspaceSession;
   const permissions = session?.workspacePermissions;
+  const workspaceType = permissions.workspaceType;
 
   const {
-    // setOpenAttachmentModal,
-    // openAttachmentModal,
-    // setSelectedPrefund,
     isLoading,
     setIsLoading,
     walletLoading,
@@ -66,8 +110,6 @@ function Wallet({
   } = useWalletStore();
 
   const { isOpen, onClose, onOpenChange, onOpen } = useDisclosure();
-
-  const workspaceType = permissions.workspaceType;
 
   const [error, setError] = useState({
     status: false,
@@ -220,7 +262,6 @@ function Wallet({
         name: '',
       });
       onClose();
-      setFormData({} as typeof formData);
 
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.WALLET_HISTORY],
@@ -358,6 +399,7 @@ function Wallet({
                 </div>
               </div>
             )}
+
           {!hideHistory && (
             <div className="flex h-full max-h-[600px] overflow-y-auto no-scrollbar flex-[2] flex-grow flex-col items-start gap-8">
               <CardHeader
@@ -370,7 +412,23 @@ function Wallet({
                 permissions={permissions}
                 transactionData={transactionData}
                 workspaceID={workspaceID}
+                isLoading={isLoadingHistory}
               />
+
+              <div className="flex w-full items-center justify-between">
+                <span className="text-small text-foreground-400">
+                  Total: {pagination?.total || 0} transactions
+                </span>
+                <Pagination
+                  isCompact
+                  showControls
+                  showShadow
+                  color="primary"
+                  page={pagination?.page}
+                  total={pagination?.total_pages || 1}
+                  onChange={(page) => updateFilters({ page })}
+                />
+              </div>
             </div>
           )}
         </Card>

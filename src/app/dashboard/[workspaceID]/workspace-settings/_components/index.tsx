@@ -30,7 +30,7 @@ function WorkspaceSettings({
   allUsers = [],
   workspaceMembers = [],
   workspaceRoles,
-  walletHistory,
+  // walletHistory,
   systemRoles,
   // permissions,
 }: {
@@ -93,7 +93,7 @@ function WorkspaceSettings({
             balance={activeWorkspace?.balance}
             workspaceID={workspaceID}
             workspaceName={activeWorkspace?.workspace}
-            transactionData={walletHistory}
+            // transactionData={walletHistory}
             // permissions={
             //   permissions || workspaceInit?.data?.workspacePermissions
             // }
@@ -108,7 +108,7 @@ function WorkspaceSettings({
               balance={activeWorkspace?.balance}
               workspaceID={workspaceID}
               workspaceName={activeWorkspace?.workspace}
-              transactionData={walletHistory}
+              // transactionData={walletHistory}
               // permissions={permissions}
             />,
           ]
