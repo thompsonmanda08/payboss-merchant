@@ -208,7 +208,7 @@ function WorkspacesList({
                 {Array.from({ length }, (_, index) => (
                   <div
                     key={index}
-                    className="border rounded-lg p-4 flex items-center justify-between animate-pulse"
+                    className="border border-border rounded-lg p-4 flex items-center justify-between animate-pulse"
                   >
                     <div className="flex items-center space-x-4">
                       <div className="bg-primary-100 h-16 w-16 rounded-md" />
