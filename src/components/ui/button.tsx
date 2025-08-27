@@ -1,3 +1,4 @@
+'use client';
 import { ButtonProps, Button as NextUIButton } from '@heroui/react';
 
 import { cn } from '@/lib/utils';

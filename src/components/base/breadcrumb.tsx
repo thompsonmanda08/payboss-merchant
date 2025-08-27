@@ -25,6 +25,16 @@ export default function BreadCrumbLinks() {
     }
     /***************************************************************** */
 
+    /********************* BATCH NAME ********************** */
+    if (
+      pathArr.length > 2 &&
+      pathArr.includes('disbursements') &&
+      pathArr.includes('batch')
+    ) {
+      pathArr[5] = 'Batch Details';
+    }
+    /***************************************************************** */
+
     setPath([...pathArr.filter((path) => path !== '')]);
   }, [pathname, workspaceID]);
 

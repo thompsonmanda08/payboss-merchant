@@ -3,17 +3,16 @@ import { Skeleton } from '@heroui/react';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
-import ApproverAction from '@/app/dashboard/[workspaceID]/disbursements/_components/approver-action_2';
-import RecordDetailsViewer from '@/app/dashboard/[workspaceID]/disbursements/_components/batch-records-viewer';
-import PaymentDetails from '@/app/dashboard/[workspaceID]/disbursements/_components/bulk-payment-batch-details';
+// import RecordDetailsViewer from '@/app/dashboard/[workspaceID]/disbursements/_components/batch-records-viewer';
+import PaymentDetails from '@/app/dashboard/[workspaceID]/disbursements/_components/batch-details-form';
 import SelectPrefund from '@/app/dashboard/[workspaceID]/disbursements/_components/select-prefund-step';
 import UploadCSVFile from '@/app/dashboard/[workspaceID]/disbursements/_components/upload-batch-file-step';
-import ValidationDetails from '@/app/dashboard/[workspaceID]/disbursements/_components/validation-details-step';
 import CardHeader from '@/components/base/card-header';
 import Card from '@/components/base/custom-card';
 import ProgressStep from '@/components/elements/progress-step';
 import usePaymentsStore from '@/context/payment-store';
 import useCustomTabsHook from '@/hooks/use-custom-tabs';
+import OverlayLoader from '@/components/ui/overlay-loader';
 
 export const STEPS = [
   {
@@ -134,23 +133,14 @@ export default function BulkPaymentForm({
 
   return !workspaceID && !protocol ? (
     <div className="w-full mx-auto p-4 space-y-4">
-      {/* Short title skeleton */}
-      <Skeleton className="h-9 w-1/4" />
-
-      {/* Longer subtitle skeleton */}
-      <Skeleton className="h-6 w-3/4" />
-
-      {/* Full width divider */}
-      <Skeleton className="h-5 w-full" />
-
-      {/* First content block */}
-      <Skeleton className="h-32 w-full" />
-
-      {/* Second content block */}
-      <Skeleton className="h-60 w-full" />
-      {/* Second content block */}
-      <Skeleton className="h-48 w-full" />
-      {/* Second content block */}
+      <OverlayLoader
+        classNames={{
+          wrapper: 'static h-auto w-auto bg-transparent m-auto',
+        }}
+        description="Preparing your payment action..."
+        show={true}
+        title="Please wait"
+      />
     </div>
   ) : (
     <>
@@ -168,14 +158,6 @@ export default function BulkPaymentForm({
         <ProgressStep STEPS={STEPS} currentTabIndex={currentTabIndex} />
         {activeTab}
       </Card>
-
-      {/**************** IF TOP_OVER RENDERING IS REQUIRED *******************/}
-      {(openAllRecordsModal ||
-        openValidRecordsModal ||
-        openInvalidRecordsModal) && (
-        <RecordDetailsViewer batch={selectedBatch} />
-      )}
-      {/************************************************************************/}
     </>
   );
 }

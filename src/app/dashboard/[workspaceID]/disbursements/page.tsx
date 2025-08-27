@@ -3,7 +3,7 @@ import Card from '@/components/base/custom-card';
 import { PAYMENT_SERVICE_TYPES } from '@/lib/constants';
 import { PageProps } from '@/types';
 
-import BulkTransactionsTable from './_components/bulk-transactions-table';
+import BulkTransactionsTable from '../../../../components/tables/bulk-transactions-table';
 import BatchDetailsModal from './_components/batch-details-modal';
 
 export default async function DisbursementsPage({ params }: PageProps) {

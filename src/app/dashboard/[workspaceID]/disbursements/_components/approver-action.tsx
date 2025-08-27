@@ -1,8 +1,7 @@
 'use client';
-import { useDisclosure, addToast } from '@heroui/react';
+import { useDisclosure, addToast, Checkbox } from '@heroui/react';
 import { useQueryClient } from '@tanstack/react-query';
-import Image from 'next/image';
-import React, { useMemo } from 'react';
+import React, { useState } from 'react';
 
 import {
   reviewBatch,
@@ -11,26 +10,20 @@ import {
 import PromptModal from '@/components/modals/prompt-modal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input-field';
-import Loader from '@/components/ui/loader';
 import usePaymentsStore from '@/context/payment-store';
 import { useWorkspaceInit } from '@/hooks/use-query-data';
 import { QUERY_KEYS } from '@/lib/constants';
 import { formatCurrency } from '@/lib/utils';
 
-const ApproverAction = ({
-  workspaceID,
-  batch,
-}: {
-  workspaceID: string;
-  batch: any;
-}) => {
+const ApproverAction = ({ workspaceID }: { workspaceID: string }) => {
   const queryClient = useQueryClient();
   const { isOpen, onClose, onOpen } = useDisclosure();
+  const [agreed, setAgreed] = useState(true);
 
   const {
     closeRecordsModal,
     setOpenBatchDetailsModal,
-
+    selectedBatch: batch,
     setLoading,
     loading,
     setError,
@@ -218,11 +211,38 @@ const ApproverAction = ({
     return;
   }
 
+  const isReadyForApproval =
+    permissions?.can_approve && batch?.status.toLowerCase() == 'review';
+
+  const isReadyForReview =
+    batch?.status?.toLowerCase() == 'submitted' && permissions?.can_initiate;
+
   return (
     <>
-      <div className="flex ml-auto h-full w-full flex-col gap-8">
-        {batch?.status?.toLowerCase() == 'submitted' &&
-          permissions?.can_initiate && (
+      <div className="flex w-full flex-col md:flex-row justify-between items-start gap-4 mb-4">
+        <Checkbox
+          className="flex items-start "
+          classNames={{
+            label: 'flex flex-col items-start -mt-1',
+          }}
+          color="primary"
+          isSelected={agreed}
+          size="lg"
+          onValueChange={setAgreed}
+        >
+          <span className="max-w-xl lg:max-w-3xl text-xs font-medium text-slate-500 md:text-sm">
+            I confirm that all the records are valid and ready for
+            {isReadyForApproval ? ' disbursement.' : ' approval.'} <br />
+            <span className="text-primary-600 italic">
+              {isReadyForApproval
+                ? 'This action will trigger the fund disbursement action and cannot not be reversed!'
+                : 'This batch will be sent to the admin/approver for review and approval!'}
+            </span>{' '}
+          </span>
+        </Checkbox>
+
+        <div className="flex flex-col gap-8">
+          {isReadyForReview && (
             <div className="mx-auto gap-4">
               <Button
                 isLoading={loading}
@@ -233,27 +253,30 @@ const ApproverAction = ({
               </Button>
             </div>
           )}
-        {permissions?.can_approve && isInReview && (
-          <div className=" flex w-full max-w-xs items-end justify-end gap-4">
-            <Button
-              className={'flex-1 bg-red-500/10'}
-              color="danger"
-              variant="light"
-              // isDisabled={isLoading}
-              onClick={handleReject}
-            >
-              Reject
-            </Button>
-            <Button
-              className={'flex-1'}
-              isDisabled={isLoading}
-              isLoading={isLoading}
-              onClick={onOpen}
-            >
-              Approve
-            </Button>
-          </div>
-        )}
+          {isReadyForApproval && (
+            <div className=" flex w-full max-w-xs items-end justify-end gap-4">
+              <Button
+                size="lg"
+                className={'flex-1 bg-red-500/10'}
+                color="danger"
+                variant="light"
+                isDisabled={isLoading || !agreed}
+                onClick={handleReject}
+              >
+                Reject Batch
+              </Button>
+              <Button
+                size="lg"
+                className={'flex-1'}
+                isDisabled={isLoading || !agreed}
+                isLoading={isLoading}
+                onClick={onOpen}
+              >
+                Approve Batch
+              </Button>
+            </div>
+          )}
+        </div>
       </div>
 
       <PromptModal

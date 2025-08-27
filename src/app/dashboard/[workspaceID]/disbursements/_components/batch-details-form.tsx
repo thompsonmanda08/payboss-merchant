@@ -84,10 +84,12 @@ const PaymentDetails = ({
         description: 'Payment Batch Created!',
       });
 
-      resetPaymentData();
+      // resetPaymentData();
       setSelectedBatch(response?.data); // SET VALIDATION DATA INTO STATE
       // navigateForward(); // VALIDATION WILL HAPPEN ON THE NEXT SCREEN
-      router.push(`/dashboard/${workspaceID}/disbursements/batch/${response?.data?.id}`);
+      router.push(
+        `/dashboard/${workspaceID}/disbursements/batch/${response?.data?.id}`,
+      );
       setLoading(false);
       return;
     }

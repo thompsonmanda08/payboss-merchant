@@ -176,7 +176,7 @@ export async function approveWalletPrefund(
 
     revalidatePath(
       '/manage-account/workspaces/[ID]/workspace-settings',
-      'page',
+      'layout',
     );
 
     return successResponse(res.data);

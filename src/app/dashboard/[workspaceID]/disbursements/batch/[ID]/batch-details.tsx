@@ -4,34 +4,22 @@ import { usePathname, useRouter } from 'next/navigation';
 import CustomTable from '@/components/tables/table';
 import { SINGLE_TRANSACTIONS_VALIDATION_COLUMNS } from '@/lib/table-columns';
 import { Pagination } from '@/types';
+import usePaymentsStore from '@/context/payment-store';
+import Card from '@/components/base/custom-card';
+import CardHeader from '@/components/base/card-header';
 
 export default function BatchDetails({
-  batch,
+  batch = [],
   pagination,
 }: {
   batch: any;
   batchID?: string;
   pagination: Pagination;
 }) {
-  // const {
-  //   data: batchResponse,
-  //   // isSuccess,
-  //   // isLoading,
-  // } = useBatchDetails(batchID);
   const pathname = usePathname();
   const router = useRouter();
 
-  // const batch = batchResponse?.data;
-
-  // useEffect(() => {
-  //   if (protocol) {
-  //     setSelectedProtocol(protocol);
-  //   }
-
-  //   return () => {
-  //     queryClient.invalidateQueries();
-  //   };
-  // }, [protocol]);
+  const { selectedBatch } = usePaymentsStore();
 
   return (
     <>

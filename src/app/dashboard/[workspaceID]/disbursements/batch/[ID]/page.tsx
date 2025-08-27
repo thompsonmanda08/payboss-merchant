@@ -14,7 +14,7 @@ export default async function BatchDetailsPage({
   const batchID = (await params)?.ID as string;
 
   // GET PAGE AND LIMIT FROM SEARCH PARAMS
-  const page = Number((await searchParams)?.page) || 0;
+  const page = Number((await searchParams)?.page) || 1;
   const limit = Number((await searchParams)?.limit) || 10;
 
   if (!batchID) {
@@ -28,9 +28,9 @@ export default async function BatchDetailsPage({
     );
   }
 
-  const response = await getBatchDetails(workspaceID, batchID, {page, limit});
+  const response = await getBatchDetails(workspaceID, batchID, { page, limit });
   const batch =
-    response?.data?.batch ||
+    response?.data?.details ||
     response?.data?.transactions ||
     response?.data?.data;
 
@@ -39,6 +39,8 @@ export default async function BatchDetailsPage({
     limit,
     ...response?.data?.pagination,
   } as Pagination;
+
+  console.log('batch - info', response);
 
   return (
     <>
@@ -52,12 +54,17 @@ export default async function BatchDetailsPage({
             infoText={
               'Details of the payment action batch files and the approval status'
             }
-            title={`${batch?.batch_name} - Batch Details`}
+            // title={`${batch?.batch_name} - Batch Details`}
+            title={
+              batch?.batch_name
+                ? `${batch?.batch_name}'s Details`
+                : `Validated Records`
+            }
           />
-          <ApproverAction workspaceID={workspaceID} batch={batch} />
         </div>
 
         <BatchDetails batch={batch} pagination={pagination} />
+        <ApproverAction workspaceID={workspaceID} />
       </Card>
     </>
   );

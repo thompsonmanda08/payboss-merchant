@@ -78,7 +78,6 @@ export async function getBatchDetails(
 
   try {
     const res = await authenticatedApiClient({ url });
-
     return successResponse(res.data);
   } catch (error) {
     return handleError(error, 'GET | BATCH DETAILS', url);

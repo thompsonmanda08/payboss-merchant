@@ -1,5 +1,11 @@
 'use client';
-import { Modal, ModalContent, ModalBody, ModalHeader } from '@heroui/react';
+import {
+  Modal,
+  ModalContent,
+  ModalBody,
+  ModalHeader,
+  ModalFooter,
+} from '@heroui/react';
 import { useState } from 'react';
 
 import ApproverAction from '@/app/dashboard/[workspaceID]/disbursements/_components/approver-action';
@@ -68,8 +74,6 @@ export default function BatchDetailsModal({
                   </>
                 }
               />
-
-              <ApproverAction workspaceID={workspaceID} batch={batch} />
             </ModalHeader>
 
             <ModalBody>
@@ -86,6 +90,9 @@ export default function BatchDetailsModal({
               />
             </ModalBody>
           </>
+          <ModalFooter>
+            <ApproverAction workspaceID={workspaceID} />
+          </ModalFooter>
         </ModalContent>
       </Modal>
     </>

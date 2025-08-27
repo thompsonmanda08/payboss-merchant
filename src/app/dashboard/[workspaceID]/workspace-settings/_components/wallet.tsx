@@ -500,6 +500,8 @@ export function WalletTransactionHistory({
     updatePrefundApproval,
   } = useWalletStore();
 
+  const queryClient = useQueryClient();
+
   const walletData = transactionData || [];
 
   const walletHistory: any = walletData.sort(
@@ -539,8 +541,6 @@ export function WalletTransactionHistory({
 
   // PREFUND APPROVAL STATUS SUBMISSION
   async function handleApproval() {
-    setIsLoading(true);
-
     if (!prefundApproval.remarks) {
       setIsLoading(false);
       addToast({
@@ -563,9 +563,10 @@ export function WalletTransactionHistory({
       return;
     }
 
+    setIsLoading(true);
     const response = await approveWalletPrefund(
       prefundApproval,
-      selectedPrefund?.ID,
+      selectedPrefund?.id,
       workspaceID,
     );
 
@@ -574,7 +575,8 @@ export function WalletTransactionHistory({
       addToast({
         title: 'Error',
         color: 'danger',
-        description: 'Failed to submit approval action!',
+        description: response.message,
+        // description: 'Failed to submit approval action!',
       });
 
       return;
@@ -586,6 +588,7 @@ export function WalletTransactionHistory({
       color: 'success',
       description: 'Submitted successfully!',
     });
+    queryClient.invalidateQueries();
     handleClosePrompt();
   }
 
