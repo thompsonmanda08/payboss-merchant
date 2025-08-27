@@ -141,7 +141,6 @@ const ApproverAction = ({ workspaceID }: { workspaceID: string }) => {
   }
 
   async function handleSubmitForApproval() {
-    setLoading(true);
     if (batch?.number_of_records != batch?.number_of_valid_records) {
       addToast({
         title: 'Error',
@@ -179,6 +178,7 @@ const ApproverAction = ({ workspaceID }: { workspaceID: string }) => {
       return;
     }
 
+    setLoading(true);
     const response = await submitBatchForApproval(batch?.id);
 
     if (!response?.success) {
@@ -219,27 +219,29 @@ const ApproverAction = ({ workspaceID }: { workspaceID: string }) => {
 
   return (
     <>
-      <div className="flex w-full flex-col md:flex-row justify-between items-start gap-4 mb-4">
-        <Checkbox
-          className="flex items-start "
-          classNames={{
-            label: 'flex flex-col items-start -mt-1',
-          }}
-          color="primary"
-          isSelected={agreed}
-          size="lg"
-          onValueChange={setAgreed}
-        >
-          <span className="max-w-xl lg:max-w-3xl text-xs font-medium text-slate-500 md:text-sm">
-            I confirm that all the records are valid and ready for
-            {isReadyForApproval ? ' disbursement.' : ' approval.'} <br />
-            <span className="text-primary-600 italic">
-              {isReadyForApproval
-                ? 'This action will trigger the fund disbursement action and cannot not be reversed!'
-                : 'This batch will be sent to the admin/approver for review and approval!'}
-            </span>{' '}
-          </span>
-        </Checkbox>
+      <div className="flex w-full flex-col md:flex-row justify-between items-start gap-4 ">
+        {(isReadyForApproval || isReadyForReview) && (
+          <Checkbox
+            className="flex items-start mb-4"
+            classNames={{
+              label: 'flex flex-col items-start -mt-1',
+            }}
+            color="primary"
+            isSelected={agreed}
+            size="lg"
+            onValueChange={setAgreed}
+          >
+            <span className="max-w-xl lg:max-w-3xl text-xs font-medium text-slate-500 md:text-sm">
+              I confirm that all the records are valid and ready for
+              {isReadyForApproval ? ' disbursement.' : ' approval.'} <br />
+              <span className="text-primary-600 italic">
+                {isReadyForApproval
+                  ? 'This action will trigger the fund disbursement action and cannot not be reversed!'
+                  : 'This batch will be sent to the admin/approver for review and approval!'}
+              </span>{' '}
+            </span>
+          </Checkbox>
+        )}
 
         <div className="flex flex-col gap-8">
           {isReadyForReview && (
