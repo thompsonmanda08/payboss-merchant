@@ -45,25 +45,7 @@ export default async function BatchDetailsPage({
   return (
     <>
       <Card className={'mb-8 w-full gap-4'}>
-        <div className="flex w-full flex-col justify-between md:flex-row md:items-center">
-          <CardHeader
-            classNames={{
-              titleClasses: 'xl:text-2xl lg:text-xl font-bold',
-              infoClasses: 'text-[15px] xl:text-base',
-            }}
-            infoText={
-              'Details of the payment action batch files and the approval status'
-            }
-            // title={`${batch?.batch_name} - Batch Details`}
-            title={
-              batch?.batch_name
-                ? `${batch?.batch_name}'s Details`
-                : `Validated Records`
-            }
-          />
-        </div>
-
-        <BatchDetails batch={batch} pagination={pagination} />
+        <BatchDetails transactions={batch} pagination={pagination} />
         <ApproverAction workspaceID={workspaceID} />
       </Card>
     </>

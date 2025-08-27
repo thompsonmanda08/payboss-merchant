@@ -245,7 +245,7 @@ const ApproverAction = ({ workspaceID }: { workspaceID: string }) => {
           {isReadyForReview && (
             <div className="mx-auto gap-4">
               <Button
-                isLoading={loading}
+                isDisabled={isLoading || !agreed}
                 size={'lg'}
                 onClick={handleSubmitForApproval}
               >
