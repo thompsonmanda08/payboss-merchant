@@ -1,12 +1,5 @@
 import { Paperclip as PaperClipIcon } from 'lucide-react';
-import {
-  Chip,
-  Tooltip,
-  useDisclosure,
-  addToast,
-  Divider,
-  Pagination,
-} from '@heroui/react';
+import { Chip, Tooltip, useDisclosure, addToast, Divider } from '@heroui/react';
 import { getLocalTimeZone, today } from '@internationalized/date';
 import { useQueryClient } from '@tanstack/react-query';
 import { formatDistance } from 'date-fns';
@@ -28,6 +21,9 @@ import StatusMessage from '@/components/base/status-message';
 import Balance from '@/components/base/wallet-balance';
 import Modal from '@/components/modals/custom-modal';
 import PromptModal from '@/components/modals/prompt-modal';
+import WalletHistoryTable, {
+  TransactionType,
+} from '@/components/tables/wallet-history-table';
 import { Button } from '@/components/ui/button';
 import DateSelectField from '@/components/ui/date-select-field';
 import { Input } from '@/components/ui/input-field';
@@ -37,7 +33,7 @@ import {
   useWalletPrefundHistory,
   useWorkspaceInit,
 } from '@/hooks/use-query-data';
-import { QUERY_KEYS, TASK_TYPE, WORKSPACE_TYPES } from '@/lib/constants';
+import { QUERY_KEYS, WORKSPACE_TYPES } from '@/lib/constants';
 import { capitalize, cn, formatCurrency, formatDate } from '@/lib/utils';
 import {
   DateRangeFilter,
@@ -107,6 +103,10 @@ function Wallet({
     formData,
     setFormData,
     updateFormData,
+    setOpenAttachmentModal,
+    setSelectedPrefund,
+    openAttachmentModal,
+    selectedPrefund,
   } = useWalletStore();
 
   const { isOpen, onClose, onOpenChange, onOpen } = useDisclosure();
@@ -401,68 +401,76 @@ function Wallet({
             )}
 
           {!hideHistory && (
-            <div className="flex h-full max-h-[600px] overflow-y-auto no-scrollbar flex-[2] flex-grow flex-col items-start gap-8">
+            <div className="flex h-full max-h-[600px] overflow-y-auto no-scrollbar flex-[2] flex-grow flex-col items-stretch w-full gap-8">
               <CardHeader
                 infoText={
                   'Transaction history logs for every activity on the wallet'
                 }
                 title="Wallet Transaction History"
               />
-              <WalletTransactionHistory
+              <WalletHistoryTable
                 permissions={permissions}
                 transactionData={transactionData}
                 workspaceID={workspaceID}
                 isLoading={isLoadingHistory}
+                pagination={pagination}
+                handlePageChange={(page) => updateFilters({ page })}
+                filters={filters}
+                updateFilters={updateFilters}
               />
-
-              <div className="flex w-full items-center justify-between">
-                <span className="text-small text-foreground-400">
-                  Total: {pagination?.total || 0} transactions
-                </span>
-                <Pagination
-                  isCompact
-                  showControls
-                  showShadow
-                  color="primary"
-                  page={pagination?.page}
-                  total={pagination?.total_pages || 1}
-                  onChange={(page) => updateFilters({ page })}
-                />
-              </div>
             </div>
           )}
         </Card>
-
-        <PromptModal
-          confirmText="Confirm"
-          isDisabled={isLoading}
-          isLoading={isLoading}
-          isOpen={isOpen}
-          title="Confirm POP Submission"
-          onClose={onClose}
-          onConfirm={handleWalletPreFund}
-          onOpenChange={onOpenChange}
-        >
-          <p className="-mt-4 mb-4 text-[15px] leading-7 text-foreground/80">
-            Your wallet will be credited with the amount{' '}
-            <strong>{formatCurrency(formData?.amount)}</strong> of bank
-            reference number
-            <code className="mx-1 mb-2 rounded-md bg-primary/10 p-1 px-2 font-bold text-primary-700">
-              {formData?.bank_rrn}
-            </code>
-            as soon as your transaction is approved and reviewed.
-          </p>
-
-          <Input
-            label="Prefund Name/Label"
-            name="name"
-            placeholder="Enter a prefund name"
-            value={formData?.name}
-            onChange={(e) => updateFormData({ name: e.target.value })}
-          />
-        </PromptModal>
       </section>
-      <AttachmentModal />
+      <PromptModal
+        confirmText="Confirm"
+        isDisabled={isLoading}
+        isLoading={isLoading}
+        isOpen={isOpen}
+        title="Confirm POP Submission"
+        onClose={onClose}
+        onConfirm={handleWalletPreFund}
+        onOpenChange={onOpenChange}
+      >
+        <p className="-mt-4 mb-4 text-[15px] leading-7 text-foreground/80">
+          Your wallet will be credited with the amount{' '}
+          <strong>{formatCurrency(formData?.amount)}</strong> of bank reference
+          number
+          <code className="mx-1 mb-2 rounded-md bg-primary/10 p-1 px-2 font-bold text-primary-700">
+            {formData?.bank_rrn}
+          </code>
+          as soon as your transaction is approved and reviewed.
+        </p>
+
+        <Input
+          label="Prefund Name/Label"
+          name="name"
+          placeholder="Enter a prefund name"
+          value={formData?.name}
+          onChange={(e) => updateFormData({ name: e.target.value })}
+        />
+      </PromptModal>
+      <Modal
+        removeCallToAction
+        cancelText="Close"
+        height={800}
+        infoText="Ensure the document aligns with the submitted details"
+        isDismissible={true}
+        show={openAttachmentModal}
+        title={`${capitalize(selectedPrefund?.name)} - Proof of payment document`}
+        width={1200}
+        onClose={() => {
+          setOpenAttachmentModal(false);
+          setSelectedPrefund(null);
+        }}
+      >
+        {selectedPrefund?.url && (
+          <IframeWithFallback
+            src={selectedPrefund?.url}
+            title={selectedPrefund?.name}
+          />
+        )}
+      </Modal>
     </>
   );
 }
@@ -641,7 +649,7 @@ export function WalletTransactionHistory({
                       className="flex flex-col gap-y-4 py-2"
                     >
                       <div className="flex items-start space-x-4">
-                        <LogTaskType
+                        <TransactionType
                           classNames={{ wrapper: '' }}
                           type={item?.transaction_type}
                         />
@@ -791,82 +799,38 @@ export function WalletTransactionHistory({
   );
 }
 
-export function LogTaskType({
-  type,
-  classNames,
-}: {
-  type: string;
-  classNames?: {
-    wrapper?: string;
-    icon?: string;
-    text?: string;
-  };
-}) {
-  const taskType = TASK_TYPE[type];
+// export function AttachmentModal() {
+//   const {
+//     setOpenAttachmentModal,
+//     setSelectedPrefund,
+//     openAttachmentModal,
+//     selectedPrefund,
+//   } = useWalletStore();
 
-  const Icon = taskType?.icon as React.ElementType;
-
-  if (taskType) {
-    return (
-      <div
-        className={cn(
-          `inline-flex h-8 w-fit items-center justify-center gap-2 text-nowrap rounded-[4px]  px-2 py-1.5`,
-          `cursor-pointer px-4`,
-          `bg-${taskType?.color}/10`,
-          classNames?.wrapper,
-        )}
-      >
-        <span className={cn(`text-${taskType?.color}`, classNames?.icon)}>
-          <Icon className="h-5 w-5" />
-        </span>
-        <p
-          className={cn(
-            `text-sm font-medium leading-6`,
-            `text-${taskType?.color}`,
-            classNames?.text,
-          )}
-        >
-          {taskType?.label}
-        </p>
-      </div>
-    );
-  }
-
-  return null;
-}
-
-export function AttachmentModal() {
-  const {
-    setOpenAttachmentModal,
-    setSelectedPrefund,
-    openAttachmentModal,
-    selectedPrefund,
-  } = useWalletStore();
-
-  return (
-    <Modal
-      removeCallToAction
-      cancelText="Close"
-      height={800}
-      infoText="Ensure the document aligns with the submitted details"
-      isDismissible={true}
-      show={openAttachmentModal}
-      title={`${capitalize(selectedPrefund?.name)} - Proof of payment document`}
-      width={1200}
-      onClose={() => {
-        setOpenAttachmentModal(false);
-        setSelectedPrefund(null);
-      }}
-    >
-      {selectedPrefund?.url && (
-        <IframeWithFallback
-          src={selectedPrefund?.url}
-          title={selectedPrefund?.name}
-        />
-      )}
-    </Modal>
-  );
-}
+//   return (
+//     <Modal
+//       removeCallToAction
+//       cancelText="Close"
+//       height={800}
+//       infoText="Ensure the document aligns with the submitted details"
+//       isDismissible={true}
+//       show={openAttachmentModal}
+//       title={`${capitalize(selectedPrefund?.name)} - Proof of payment document`}
+//       width={1200}
+//       onClose={() => {
+//         setOpenAttachmentModal(false);
+//         setSelectedPrefund(null);
+//       }}
+//     >
+//       {selectedPrefund?.url && (
+//         <IframeWithFallback
+//           src={selectedPrefund?.url}
+//           title={selectedPrefund?.name}
+//         />
+//       )}
+//     </Modal>
+//   );
+// }
 
 export function WalletLHistoryLoader({ limit = 5 }) {
   return (

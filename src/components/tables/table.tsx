@@ -28,6 +28,7 @@ import { cn } from '@/lib/utils';
 
 import { SingleSelectionDropdown } from '../ui/dropdown-button';
 import Search from '../ui/search';
+import { DateRangePickerField } from '@/components/ui/date-select-field';
 import { Pagination as TPagination } from '@/types';
 
 const STATUSES = [
@@ -79,6 +80,14 @@ type CustomTableProps = {
       enabled: boolean;
       options?: any;
     };
+    dateRange?: {
+      enabled: boolean;
+      dateField?: string;
+      onDateRangeChange?: (dateRange: {
+        start_date: string;
+        end_date: string;
+      }) => void;
+    };
   };
 };
 
@@ -112,11 +121,22 @@ export default function CustomTable({
       enabled: true,
       options: [],
     },
+    dateRange: {
+      enabled: false,
+      dateField: 'created_at',
+    },
   },
 }: CustomTableProps) {
   const { setSelectedBatch, setOpenBatchDetailsModal } = usePaymentsStore();
-  const [rowsPerPage, setRowsPerPage] = React.useState(limitPerRow || 6);
+  const [rowsPerPage, setRowsPerPage] = React.useState(limitPerRow || 10);
   const [page, setPage] = React.useState(1);
+
+  // Sync rowsPerPage with pagination limit when it changes
+  React.useEffect(() => {
+    if (pagination?.limit && pagination.limit !== rowsPerPage) {
+      setRowsPerPage(pagination.limit);
+    }
+  }, [pagination?.limit, rowsPerPage]);
 
   // DEFINE FILTERABLE COLUMNS
   const INITIAL_VISIBLE_COLUMNS = columns.map(
@@ -129,6 +149,34 @@ export default function CustomTable({
   const [filterValue, setFilterValue] = React.useState('');
   const [statusFilter, setStatusFilter] = React.useState('all');
   const debouncedSearchQuery = useDebounce(filterValue, 500);
+
+  // DATE RANGE FILTER STATE
+  const [dateRange, setDateRange] = React.useState({
+    start_date: '',
+    end_date: '',
+    range: '',
+  });
+
+  console.log('rows-pagination', pagination);
+
+  // HANDLE DATE RANGE CHANGE
+  const handleDateRangeChange = React.useCallback(
+    (newDateRange: any) => {
+      setDateRange(newDateRange);
+      if (
+        filters?.dateRange?.onDateRangeChange &&
+        newDateRange.start_date &&
+        newDateRange.end_date
+      ) {
+        filters.dateRange.onDateRangeChange({
+          start_date: newDateRange.start_date,
+          end_date: newDateRange.end_date,
+        });
+      }
+      setPage(1); // Reset to first page when filtering
+    },
+    [filters],
+  );
 
   // HANDLE EXPLICIT SEARCH
   const onSearchChange = React.useCallback((value: string) => {
@@ -235,18 +283,26 @@ export default function CustomTable({
 
       case 'status':
         return (
-          <Chip
-            className={cn(
-              'h-max min-h-max cursor-pointer rounded-lg bg-gradient-to-tr px-4 py-1 font-medium capitalize text-white',
-              TRANSACTION_STATUS_COLOR_MAP[
-                row.status as keyof typeof TRANSACTION_STATUS_COLOR_MAP
-              ],
-            )}
-            size="sm"
-            variant="light"
+          <Tooltip
+            content={row?.remarks || 'No additional remarks'}
+            placement="top"
+            color="default"
           >
-            {cellValue.replace('_', ' ')}
-          </Chip>
+            <Chip
+              className={cn(
+                'h-max min-h-max cursor-pointer rounded-lg bg-gradient-to-tr px-4 py-1 font-medium capitalize text-white',
+                TRANSACTION_STATUS_COLOR_MAP[
+                  row.status as keyof typeof TRANSACTION_STATUS_COLOR_MAP
+                ],
+              )}
+              size="sm"
+              variant="light"
+            >
+              {typeof cellValue === 'string'
+                ? cellValue.replace('_', ' ')
+                : cellValue}
+            </Chip>
+          </Tooltip>
         );
 
       case 'service_provider':
@@ -319,45 +375,55 @@ export default function CustomTable({
 
   const topContent = React.useMemo(() => {
     return (
-      <div className="flex flex-col gap-4">
-        <div className="flex gap-3">
-          <Search
-            placeholder="Search..."
-            value={filterValue}
-            onChange={(v) => onSearchChange(v)}
-          />
-          <div className="relative flex gap-3">
-            {filters?.status?.enabled && (
-              <SingleSelectionDropdown
-                buttonVariant="flat"
-                className={'min-w-[160px]'}
-                closeOnSelect={false}
-                disallowEmptySelection={true}
-                dropdownItems={STATUSES}
-                name={'Status'}
-                selectedKeys={statusFilter}
-                selectionMode="multiple"
-                startContent={<FunnelIcon className="h-5 w-5" />}
-                onSelectionChange={setStatusFilter}
-              />
-            )}
-            {filters?.columns && (
-              <SingleSelectionDropdown
-                buttonVariant="flat"
-                className={'min-w-[160px]'}
-                closeOnSelect={false}
-                disallowEmptySelection={true}
-                dropdownItems={columns}
-                name={'Columns'}
-                selectedKeys={visibleColumns}
-                selectionMode="multiple"
-                setSelectedKeys={setSelectedKeys}
-                onSelectionChange={setVisibleColumns}
-              />
-            )}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 justify-between items-end">
+        <Search
+          placeholder="Search..."
+          value={filterValue}
+          onChange={(v) => onSearchChange(v)}
+          className="max-w-lg"
+        />
 
-            {permissions?.create && <Button color="primary">ACTION</Button>}
-          </div>
+        <div className="flex gap-3 items-end justify-end">
+          {/* Date Range Filter */}
+          {filters?.dateRange?.enabled && (
+            <DateRangePickerField
+              dateRange={dateRange}
+              setDateRange={handleDateRangeChange}
+              label="Date Range Filter"
+              // description="Filter by date range"
+              className="max-w-sm"
+            />
+          )}
+          {filters?.status?.enabled && (
+            <SingleSelectionDropdown
+              buttonVariant="flat"
+              className={'min-w-[200px]'}
+              closeOnSelect={false}
+              disallowEmptySelection={true}
+              dropdownItems={STATUSES}
+              name={'Status'}
+              selectedKeys={statusFilter}
+              selectionMode="multiple"
+              startContent={<FunnelIcon className="h-5 w-5" />}
+              onSelectionChange={setStatusFilter}
+            />
+          )}
+          {filters?.columns && (
+            <SingleSelectionDropdown
+              buttonVariant="flat"
+              className={'min-w-[160px] w-full'}
+              closeOnSelect={false}
+              disallowEmptySelection={true}
+              dropdownItems={columns}
+              name={'Columns'}
+              selectedKeys={visibleColumns}
+              selectionMode="multiple"
+              setSelectedKeys={setSelectedKeys}
+              onSelectionChange={setVisibleColumns}
+            />
+          )}
+
+          {permissions?.create && <Button color="primary">ACTION</Button>}
         </div>
       </div>
     );
@@ -365,10 +431,13 @@ export default function CustomTable({
     filterValue,
     statusFilter,
     visibleColumns,
+    dateRange,
+    handleDateRangeChange,
     onRowsPerPageChange,
     rows.length,
     onSearchChange,
     hasSearchFilter,
+    filters?.dateRange?.enabled,
   ]);
 
   const bottomContent = React.useMemo(() => {
@@ -405,7 +474,17 @@ export default function CustomTable({
         </label>
       </div>
     );
-  }, [rows, pages]);
+  }, [
+    rows,
+    pages,
+    pagination,
+    hasSearchFilter,
+    items.length,
+    handlePageChange,
+    page,
+    rowsPerPage,
+    onRowsPerPageChange,
+  ]);
 
   const emptyContent = React.useMemo(() => {
     return (
@@ -435,11 +514,13 @@ export default function CustomTable({
           },
           classNames?.table,
         ),
-
-        base: cn(
-          'overflow-x-auto flex-1 py-5',
-          { 'min-h-max': pages <= 1 },
+        wrapper: cn(
+          'max-h-[600px] overflow-hidden',
           classNames?.wrapper,
+        ),
+        base: cn(
+          'overflow-x-auto overflow-y-auto flex-1 py-5 max-h-[400px]',
+          { 'min-h-max': pages <= 1 },
         ),
       }}
       // classNames={}

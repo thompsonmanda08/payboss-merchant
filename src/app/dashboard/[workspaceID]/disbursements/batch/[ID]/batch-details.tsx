@@ -4,9 +4,6 @@ import { usePathname, useRouter } from 'next/navigation';
 import CustomTable from '@/components/tables/table';
 import { SINGLE_TRANSACTIONS_VALIDATION_COLUMNS } from '@/lib/table-columns';
 import { Pagination } from '@/types';
-import usePaymentsStore from '@/context/payment-store';
-import Card from '@/components/base/custom-card';
-import CardHeader from '@/components/base/card-header';
 
 export default function BatchDetails({
   batch = [],
@@ -18,8 +15,6 @@ export default function BatchDetails({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-
-  const { selectedBatch } = usePaymentsStore();
 
   return (
     <>

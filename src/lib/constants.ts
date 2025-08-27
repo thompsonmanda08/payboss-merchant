@@ -2,6 +2,8 @@ import {
   LogOut as ArrowLeftEndOnRectangleIcon,
   ArrowRightCircle as ArrowRightCircleIcon,
   LogIn as ArrowRightStartOnRectangleIcon,
+  BanknoteArrowDown,
+  BanknoteArrowUp,
   Layers as CircleStackIcon,
 } from 'lucide-react';
 
@@ -225,6 +227,7 @@ export const TRANSACTION_STATUS_COLOR_MAP = {
   // SOLID GREEN
   processed: 'from-[#23C760] to-[#23C760] text-white',
   paid: 'from-[#23C760] to-[#23C760] text-white',
+  prefunded: 'from-[#23C760] to-[#23C760] text-white',
 };
 
 export const SERVICE_PROVIDER_COLOR_MAP = {
@@ -235,43 +238,18 @@ export const SERVICE_PROVIDER_COLOR_MAP = {
 };
 
 export const TASK_TYPE: { [x: string]: any } = {
-  // Call: {
-  //   icon: <DevicePhoneMobileIcon className="h-5 w-5" />,
-  //   color: 'violet-800',
-  //   label: 'Call',
-  // },
-  // Task: {
-  //   icon: <DocumentArrowDownIcon className="h-5 w-5" />,
-  //   color: 'orange-900',
-  //   label: 'Task',
-  // },
-  // Note: {
-  //   icon: <PencilSquareIcon className="h-5 w-5" />,
-  //   color: 'orange-900',
-  //   label: 'Note',
-  // },
-  // Email: {
-  //   icon: <InboxArrowDownIcon className="h-5 w-5" />,
-  //   color: 'cyan-900',
-  //   label: 'Email',
-  // },
-  // Tag: {
-  //   icon: <TagIcon className="h-5 w-5" />,
-  //   color: 'black/60',
-  //   label: 'Tag',
-  // },
   debit: {
-    icon: ArrowRightStartOnRectangleIcon,
+    icon: BanknoteArrowDown,
     color: 'red-500',
     label: 'Debit',
   },
   credit: {
-    icon: ArrowLeftEndOnRectangleIcon,
+    icon: BanknoteArrowDown,
     color: 'green-500',
     label: 'Credit',
   },
   Deposit: {
-    icon: ArrowLeftEndOnRectangleIcon,
+    icon: BanknoteArrowUp,
     color: 'green-500',
     label: 'Deposit',
   },

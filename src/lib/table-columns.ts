@@ -143,6 +143,14 @@ export const WALLET_STATEMENT_REPORT_COLUMNS: Columns = [
   { name: 'STATUS', uid: 'status', sortable: true },
   { name: 'REMARKS', uid: 'remarks', sortable: true },
 ];
+export const WALLET_HISTORY_COLUMNS: Columns = [
+  { name: 'DATE', uid: 'created_at', sortable: true },
+  { name: 'DESCRIPTION', uid: 'transaction_description', sortable: true },
+  { name: 'AMOUNT', uid: 'amount', sortable: true },
+  { name: 'STATUS', uid: 'status', sortable: true },
+  { name: 'TYPE', uid: 'transaction_type', sortable: true },
+  { name: 'ACTIONS', uid: 'actions' },
+];
 
 export const SUBSCRIPTION_PAYMENT_COLUMNS: Columns = [
   { name: 'DATE', uid: 'created_at', sortable: true },

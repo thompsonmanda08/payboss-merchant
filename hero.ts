@@ -44,10 +44,10 @@ export default heroui({
           '800': '#464646',
           '900': '#3d3d3d',
         },
-        // background: {
-        //   DEFAULT: '#fcfcfc',
-        //   foreground: '#0f1010',
-        // },
+        success: {
+          DEFAULT: '#23c760',
+          foreground: '#fcfcfc',
+        },
         primary: {
           50: '#f0f6ff', // Very light blue
           100: '#e1edff', // Light blue
@@ -128,6 +128,10 @@ export default heroui({
           900: '#7c2d12', // Darkest orange
           DEFAULT: '#fb923c',
           foreground: '#0f172a',
+        },
+        success: {
+          DEFAULT: '#23c760',
+          foreground: '#fcfcfc',
         },
         divider: '#44403c', // Warm stone-600
         focus: '#1B64CE', // Keep primary focus color
