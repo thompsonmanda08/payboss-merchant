@@ -155,11 +155,13 @@ export default function PrefundsTable({
       isHeaderSticky
       aria-label="Prefunds table with custom cells"
       bottomContentPlacement="outside"
-      className="max-h-[600px]"
+      className="max-h-[780px]"
       classNames={{
-        table: cn('align-top min-h-[480px] items-start justify-start', {
-          '': isLoading || !rows,
+        table: cn('align-top min-h-[400px] items-center justify-center', {
+          // 'min-h-max': pages <= 1,
+          // 'min-h-[200px]': isLoading || !rows,
         }),
+        // wrapper: cn('min-h-max', { 'min-h-max': pages <= 1 }),
       }}
       color="primary"
       removeWrapper={removeWrapper}
@@ -185,6 +187,7 @@ export default function PrefundsTable({
         emptyContent={emptyContent}
         isLoading={isLoading}
         items={rows}
+        // items={[]}
         loadingContent={loadingContent}
       >
         {(item) => (

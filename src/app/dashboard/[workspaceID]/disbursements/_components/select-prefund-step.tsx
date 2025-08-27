@@ -1,7 +1,7 @@
 'use client';
 
-import { Alert, addToast } from '@heroui/react';
-import React from 'react';
+import { Alert, Pagination, addToast } from '@heroui/react';
+import React, { useState } from 'react';
 import { useEffect } from 'react';
 
 import PrefundsTable from '@/components/tables/prefunds-table';
@@ -18,10 +18,8 @@ const SelectPrefund = ({
   workspaceID: string;
   protocol: string;
 }) => {
+  const [pagination, setPagination] = useState({ page: 1, limit: 5 });
   const [selectedKeys, setSelectedKeys] = React.useState(new Set([]));
-
-  const { data: prefunds, isLoading } = useActivePrefunds(workspaceID);
-  const walletActivePrefunds = prefunds?.data?.data || [];
 
   const { paymentAction, updatePaymentFields, error, setError } =
     usePaymentsStore();
@@ -64,6 +62,18 @@ const SelectPrefund = ({
     updatePaymentFields({ prefund_id: selectedKeys.values().next().value });
   }, [selectedKeys]);
 
+  const { data: prefundResponse, isLoading } = useActivePrefunds({
+    workspaceID,
+    pagination,
+  });
+
+  const activePrefunds = prefundResponse?.data?.data || [];
+
+  const PAGINATION = {
+    ...pagination,
+    ...prefundResponse?.data?.pagination,
+  };
+
   return (
     <>
       <div className="mt-4 flex h-full w-full flex-col gap-5">
@@ -74,10 +84,11 @@ const SelectPrefund = ({
           }
           emptyTitleText={'Unavailable Prefunds'}
           isLoading={isLoading}
-          rows={walletActivePrefunds}
+          rows={activePrefunds}
           selectedKeys={selectedKeys}
           setSelectedKeys={setSelectedKeys}
         />
+
         {error?.status && (
           <Alert
             classNames={{
@@ -89,7 +100,21 @@ const SelectPrefund = ({
           </Alert>
         )}
 
-        <div className="mt-auto flex w-full items-end justify-end gap-4">
+        <div className="flex my-2 items-center justify-between">
+          <span className="text-small text-foreground-400">
+            Total: {PAGINATION?.total || 0} transactions
+          </span>
+          <Pagination
+            isCompact
+            showControls
+            showShadow
+            color="primary"
+            page={PAGINATION?.page}
+            total={PAGINATION?.total_pages || 1}
+            onChange={(page: any) => {
+              setPagination((prev) => ({ ...prev, page }));
+            }}
+          />
           <Button
             isDisabled={isLoading || selectedKeys.size === 0}
             onClick={handleProceed}
