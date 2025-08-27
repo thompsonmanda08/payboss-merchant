@@ -33,7 +33,7 @@ import {
   initializeWorkspace,
 } from '@/app/_actions/workspace-actions';
 import { AUTH_SESSION, QUERY_KEYS } from '@/lib/constants';
-import { DateRangeFilter } from '@/types';
+import { DateRangeFilter, Pagination } from '@/types';
 
 export const useGeneralConfigOptions = () =>
   useQuery({
@@ -218,11 +218,17 @@ export const useTillNumber = (workspaceID: string) =>
     staleTime: Infinity,
   });
 
-export const useActivePrefunds = (workspaceID: string) =>
+export const useActivePrefunds = ({
+  workspaceID,
+  pagination,
+}: {
+  workspaceID: string;
+  pagination: Pagination;
+}) =>
   useQuery({
-    queryKey: [QUERY_KEYS.ACTIVE_PREFUND, workspaceID],
-    queryFn: async () => await getWalletPrefunds(workspaceID),
-    staleTime: 30 * 1000,
+    queryKey: [QUERY_KEYS.ACTIVE_PREFUND, pagination, workspaceID],
+    queryFn: async () => await getWalletPrefunds(workspaceID, pagination),
+    staleTime: 60 * 1000 * 3,
   });
 
 export const useWorkspaceCallbackURL = (workspaceID: string) =>

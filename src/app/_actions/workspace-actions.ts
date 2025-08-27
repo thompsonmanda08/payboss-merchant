@@ -8,7 +8,7 @@ import authenticatedApiClient, {
   successResponse,
 } from '@/lib/api-config';
 import { updateWorkspaceSession } from '@/lib/session';
-import { APIResponse } from '@/types';
+import { APIResponse, Pagination } from '@/types';
 
 export const initializeWorkspace = cache(
   async (workspaceID: string): Promise<APIResponse> => {
@@ -122,12 +122,13 @@ export async function submitPOP(
  */
 export async function getWalletPrefunds(
   workspaceID: string,
+  pagination?: Pagination,
 ): Promise<APIResponse> {
   if (!workspaceID || !Boolean(workspaceID) || workspaceID === 'undefined') {
     return handleBadRequest('Workspace ID is required');
   }
 
-  const url = `merchant/workspace/${workspaceID}/wallet/prefund/list`;
+  const url = `merchant/workspace/${workspaceID}/wallet/prefund/list?page=${pagination?.page}&limit=${pagination?.limit}`;
 
   try {
     const res = await authenticatedApiClient({ url });
