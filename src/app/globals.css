@@ -313,6 +313,12 @@
   background: linear-gradient(90deg, #1b64ce 0%, #8c86f0 100%);
 }
 
+.blue-gradient-text {
+  background: linear-gradient(90deg, #1b64ce 0%, #8c86f0 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
 /* Chrome, Safari and Opera */
 .no-scrollbar::-webkit-scrollbar {
   display: none;

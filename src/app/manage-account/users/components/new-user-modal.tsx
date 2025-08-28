@@ -6,6 +6,7 @@ import {
   ModalBody,
   ModalFooter,
   addToast,
+  Alert,
 } from '@heroui/react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
@@ -422,7 +423,14 @@ function CreateOrUpdateUser({
 
               {error && error.status && (
                 <div className="mx-auto mt-2 flex w-full flex-col items-center justify-center gap-4">
-                  <StatusMessage error={error.status} message={error.message} />
+                  <Alert
+                    classNames={{
+                      base: 'items-center',
+                    }}
+                    color="danger"
+                  >
+                    {error.message}
+                  </Alert>
                 </div>
               )}
             </ModalBody>
