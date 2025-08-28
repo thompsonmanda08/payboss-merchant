@@ -24,11 +24,23 @@ const SelectPrefund = ({
   const { paymentAction, updatePaymentFields, error, setError } =
     usePaymentsStore();
 
+  const { data: prefundResponse, isLoading } = useActivePrefunds({
+    workspaceID,
+    pagination,
+  });
+
+  const activePrefunds = prefundResponse?.data?.data || [];
+
+  const PAGINATION = {
+    ...pagination,
+    ...prefundResponse?.data?.pagination,
+  };
+
   function handleProceed() {
     setError({ status: false, message: '' });
 
     if (paymentAction?.prefund_id !== '' || selectedKeys.size !== 0) {
-      const prefund = walletActivePrefunds.find(
+      const prefund = activePrefunds.find(
         (prefund: any) => prefund.ID === paymentAction?.prefund_id,
       );
 
@@ -61,18 +73,6 @@ const SelectPrefund = ({
   useEffect(() => {
     updatePaymentFields({ prefund_id: selectedKeys.values().next().value });
   }, [selectedKeys]);
-
-  const { data: prefundResponse, isLoading } = useActivePrefunds({
-    workspaceID,
-    pagination,
-  });
-
-  const activePrefunds = prefundResponse?.data?.data || [];
-
-  const PAGINATION = {
-    ...pagination,
-    ...prefundResponse?.data?.pagination,
-  };
 
   return (
     <>
