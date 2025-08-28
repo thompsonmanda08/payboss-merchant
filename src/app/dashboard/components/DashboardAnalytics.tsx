@@ -165,23 +165,27 @@ function DashboardAnalytics({
           />
         </div>
 
-        <div className="grid w-full grid-cols-1 md:grid-cols-2 lg:grid-cols-7 gap-4">
-          <Card className={'col-span-1 lg:col-span-3'}>
-            <CardHeader
-              classNames={{
-                infoClasses: 'text-sm -mt-1',
-              }}
-              infoText={'Brief overview of your latest statement transactions'}
-              title={'Wallet Statement Summary'}
-            />
-            <WalletTransactionHistory
-              limit={5}
-              permissions={permissions}
-              transactionData={walletSummary}
-              workspaceID={workspaceID}
-            />
-          </Card>
-          <TransactionBarChart data={monthlyTransactionRecords} />
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-wrap w-full  gap-4">
+            <Card className={'min-w-lg flex-1'}>
+              <CardHeader
+                classNames={{
+                  infoClasses: 'text-sm -mt-1',
+                }}
+                infoText={
+                  'Brief overview of your latest statement transactions'
+                }
+                title={'Wallet Statement Summary'}
+              />
+              <WalletTransactionHistory
+                limit={5}
+                permissions={permissions}
+                transactionData={walletSummary}
+                workspaceID={workspaceID}
+              />
+            </Card>
+            <TransactionBarChart data={monthlyTransactionRecords} />
+          </div>
         </div>
       </div>
     </>

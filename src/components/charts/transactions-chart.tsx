@@ -115,7 +115,7 @@ export default function TransactionBarChart({
   };
 
   return (
-    <Card className="col-span-1 lg:col-span-4 px-6 py-4 shadow-none">
+    <Card className="flex-1 px-6 py-4 shadow-none">
       <CardHeader
         classNames={{
           infoClasses: 'text-sm -mt-1',
