@@ -6,10 +6,10 @@ import {
   List as ListBulletIcon,
   BarChart3 as PresentationChartBarIcon,
 } from 'lucide-react';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useParams } from 'next/navigation';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 
 import { bulkTransactionsReportToCSV } from '@/app/_actions/file-conversion-actions';
 import { getBulkAnalyticReports } from '@/app/_actions/transaction-actions';
@@ -31,7 +31,9 @@ import {
   SINGLE_TRANSACTION_REPORTS_COLUMNS,
 } from '@/lib/table-columns';
 import { formatCurrency } from '@/lib/utils';
-import { DateRangeFilter } from '@/types';
+import { DateRangeFilter, Pagination as PaginationType } from '@/types';
+import { useDisbursementsReports } from '@/hooks/use-query-data';
+import { set } from 'date-fns';
 
 const SERVICE_TYPES = [
   {
@@ -44,9 +46,12 @@ const SERVICE_TYPES = [
   },
 ];
 
-export default function DisbursementReports({}) {
-  const params = useParams();
-  const workspaceID = String(params.workspaceID);
+export default function DisbursementReports({
+  workspaceID,
+}: {
+  workspaceID: string;
+}) {
+  const queryClient = useQueryClient();
 
   const [searchQuery, setSearchQuery] = useState('');
   const debouncedSearchQuery = useDebounce(searchQuery, 500);
@@ -56,15 +61,36 @@ export default function DisbursementReports({}) {
   const [selectedBatch, setSelectedBatch] = useState(null); // ON ROW SELECTED
   // let formatter = useDateFormatter({ dateStyle: "long" });
 
-  // HANDLE FETCH BULK REPORT DATA
-  const mutation = useMutation({
-    mutationKey: [QUERY_KEYS.BULK_REPORTS, workspaceID],
-    mutationFn: () => getBulkAnalyticReports(workspaceID, dateRange),
+  const [service, setService] = useState('direct');
+  const [pagination, setPagination] = useState<PaginationType>({
+    page: 1,
+    limit: 10,
   });
 
-  const report = mutation?.data?.data || [];
+  // HANDLE FETCH BULK REPORT DATA
+  // const mutation = useMutation({
+  //   mutationKey: [QUERY_KEYS.BULK_REPORTS, workspaceID],
+  //   mutationFn: () => getBulkAnalyticReports(workspaceID, dateRange),
+  // });
+
+  const { data: response, isLoading } = useDisbursementsReports({
+    workspaceID,
+    service: 'direct',
+    filters: {
+      start_date: dateRange?.start_date,
+      end_date: dateRange?.end_date,
+      ...pagination,
+    },
+  });
+
+  const report = response?.data || [];
   const directBatches = report?.directBatches || [];
   const voucherBatches = report?.voucherBatches || [];
+
+  const PAGINATION = {
+    ...pagination, // USER SET CONFIGS FOR PAGINATION {page and limit}
+    ...report?.pagination, // PAGINATION DETAILS FROM SERVER
+  };
 
   // RESOLVE DATA FILTERING
   const hasSearchFilter = Boolean(debouncedSearchQuery);
@@ -105,28 +131,9 @@ export default function DisbursementReports({}) {
     return filteredRows;
   }, [report, debouncedSearchQuery]);
 
-  const { activeTab, currentTabIndex, navigateTo } = useCustomTabsHook([
-    <CustomTable
-      key={`direct-payments-${workspaceID}`}
-      removeWrapper
-      columns={BULK_REPORTS_COLUMNS}
-      isLoading={mutation.isPending}
-      rows={filteredDirectBatches}
-      onRowAction={handleBatchSelection}
-    />,
-    <CustomTable
-      key={`voucher-payments-${workspaceID}`}
-      removeWrapper
-      columns={BULK_REPORTS_COLUMNS}
-      isLoading={mutation.isPending}
-      rows={filteredVoucherBatches}
-      onRowAction={handleBatchSelection}
-    />,
-  ]);
-
-  async function getBulkReportData(range: DateRangeFilter) {
-    return await mutation.mutateAsync();
-  }
+  // async function getBulkReportData(range: DateRangeFilter) {
+  //   return await mutation.mutateAsync();
+  // }
 
   function handleBatchSelection(ID: string) {
     let batch = null;
@@ -161,30 +168,73 @@ export default function DisbursementReports({}) {
     }
   }
 
-  useEffect(() => {
-    if (!mutation.data && dateRange?.start_date && dateRange?.end_date) {
-      getBulkReportData(dateRange);
-    }
-  }, [dateRange]);
+  const triggerRefetch = useCallback(async () => {
+    const filters = {
+      start_date: dateRange?.start_date,
+      end_date: dateRange?.end_date,
+      ...pagination,
+    };
+
+    const queryKey = [
+      QUERY_KEYS.DISBURSEMENTS_REPORTS,
+      service,
+      filters,
+      workspaceID,
+    ];
+
+    queryClient.invalidateQueries({ queryKey });
+    queryClient.refetchQueries({ queryKey });
+  }, [queryClient, service, dateRange, pagination, workspaceID]);
+
+  const { activeTab, currentTabIndex, navigateTo } = useCustomTabsHook([
+    <CustomTable
+      key={`direct-payments-${workspaceID}`}
+      removeWrapper
+      columns={BULK_REPORTS_COLUMNS}
+      isLoading={isLoading}
+      rows={filteredDirectBatches}
+      onRowAction={handleBatchSelection}
+      pagination={PAGINATION}
+      handlePageChange={(page) => setPagination((prev) => ({ ...prev, page }))}
+    />,
+    <CustomTable
+      key={`voucher-payments-${workspaceID}`}
+      removeWrapper
+      columns={BULK_REPORTS_COLUMNS}
+      isLoading={isLoading}
+      rows={filteredVoucherBatches}
+      onRowAction={handleBatchSelection}
+      pagination={PAGINATION}
+      handlePageChange={(page) => setPagination((prev) => ({ ...prev, page }))}
+    />,
+  ]);
 
   return (
     <>
-      <div className="mb-4 flex w-full items-start justify-start pb-2">
-        <div className="flex items-center gap-2">
-          <DateRangePickerField
-            autoFocus
-            dateRange={dateRange}
-            description={'Dates to generate transactional reports'}
-            label={'Reports Date Range'}
-            setDateRange={setDateRange}
-            visibleMonths={2}
-          />{' '}
-          <Button
-            endContent={<FunnelIcon className="h-5 w-5" />}
-            onPress={() => getBulkReportData(dateRange)}
-          >
-            Apply
-          </Button>
+      <div className="mb-4 flex w-full items-start justify-start">
+        <div className="flex items-center gap-4 w-full justify-between">
+          <Tabs
+            className={' mr-auto max-w-md'}
+            currentTab={currentTabIndex}
+            navigateTo={navigateTo}
+            tabs={SERVICE_TYPES}
+          />
+          <div className="flex items-center gap-2">
+            <DateRangePickerField
+              autoFocus
+              dateRange={dateRange}
+              description={'Dates to generate transactional reports'}
+              label={'Reports Date Range'}
+              setDateRange={setDateRange}
+              visibleMonths={2}
+            />{' '}
+            <Button
+              endContent={<FunnelIcon className="h-5 w-5" />}
+              onPress={triggerRefetch}
+            >
+              Apply
+            </Button>
+          </div>
         </div>
       </div>
       {/************************************************************************/}
@@ -354,23 +404,14 @@ export default function DisbursementReports({}) {
       </Card>
 
       <Card className={'mb-8 w-full'}>
-        <div className="mb-4 flex w-full items-center justify-between gap-8">
-          <Tabs
-            className={'my-2 mr-auto max-w-md'}
-            currentTab={currentTabIndex}
-            navigateTo={navigateTo}
-            tabs={SERVICE_TYPES}
+        <div className=" flex w-full items-center justify-between gap-8">
+          <CardHeader
+            infoText={'Batch logs and history of the disbursement transactions'}
+            title={`Batch History (${dateRange?.range || '--'})`}
           />
-          <div className="flex w-full max-w-md gap-4">
-            <Search
-              // className={'mt-auto'}
-              classNames={{ input: 'h-10' }}
-              placeholder={'Search by name, or type...'}
-              onChange={(v) => {
-                setSearchQuery(v);
-              }}
-            />
+          <div className="flex w-full max-w-md justify-end gap-4">
             <Button
+              size="md"
               startContent={<ArrowDownTrayIcon className="h-5 w-5" />}
               onPress={handleFileExportToCSV}
             >

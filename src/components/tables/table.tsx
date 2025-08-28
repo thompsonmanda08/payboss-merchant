@@ -362,6 +362,22 @@ export default function CustomTable({
     setPage(pagination?.page || 1);
   }, []);
 
+  const onNextPage = React.useCallback(() => {
+    const nextPage = page + 1;
+    if (nextPage <= (pagination?.total_pages || 1)) {
+      setPage(nextPage);
+      handleDateRangeChange(nextPage);
+    }
+  }, [page, pagination?.total_pages, handleDateRangeChange]);
+
+  const onPreviousPage = React.useCallback(() => {
+    const prevPage = page - 1;
+    if (prevPage >= 1) {
+      setPage(prevPage);
+      handleDateRangeChange(prevPage);
+    }
+  }, [page, handleDateRangeChange]);
+
   const loadingContent = React.useMemo(() => {
     return (
       <div className="-mt-8 flex flex-1 items-center rounded-lg">
@@ -442,10 +458,11 @@ export default function CustomTable({
 
   const bottomContent = React.useMemo(() => {
     return (
-      <div className="flex w-full items-center justify-between">
+      <div className="flex w-full mt-2 items-center justify-between">
         <span className="text-small text-foreground-400">
-          Total: {hasSearchFilter ? items.length : pagination?.total || 0}{' '}
-          transactions
+          Total:{' '}
+          {hasSearchFilter ? filteredItems.length : pagination?.total || 0}{' '}
+          Batches
         </span>
         <Pagination
           isCompact
@@ -454,37 +471,29 @@ export default function CustomTable({
           color="primary"
           page={pagination?.page || page}
           total={pagination?.total_pages || pages || 1}
-          onChange={(page: any) => {
-            if (!handlePageChange) {
-              setPage(Number(page));
-            } else {
-              handlePageChange(page);
-            }
-          }}
+          onChange={(page: any) => setPage(page)}
         />
-        <label className="flex min-w-[180px] items-center gap-2 text-nowrap text-sm font-medium text-foreground-400">
-          Rows per page:{' '}
-          <SelectField
-            className="h-8 min-w-max bg-transparent text-sm text-foreground-400 outline-none"
-            defaultValue={10}
-            options={['5', '10', '15', '20']}
-            placeholder={rowsPerPage.toString()}
-            onChange={onRowsPerPageChange}
-          />
-        </label>
+        <div className="hidden justify-end gap-2 sm:flex">
+          <Button
+            isDisabled={pages === 1}
+            size="sm"
+            variant="flat"
+            onPress={onPreviousPage}
+          >
+            Previous
+          </Button>
+          <Button
+            isDisabled={page >= (pagination?.total_pages || 1)}
+            size="sm"
+            variant="flat"
+            onPress={onNextPage}
+          >
+            Next
+          </Button>
+        </div>
       </div>
     );
-  }, [
-    rows,
-    pages,
-    pagination,
-    hasSearchFilter,
-    items.length,
-    handlePageChange,
-    page,
-    rowsPerPage,
-    onRowsPerPageChange,
-  ]);
+  }, [rows, pages, pagination, page, onNextPage, onPreviousPage]);
 
   const emptyContent = React.useMemo(() => {
     return (
@@ -502,77 +511,80 @@ export default function CustomTable({
   }, [rows]);
 
   return (
-    <Table
-      isHeaderSticky
-      isStriped
-      aria-label="Example table with custom cells"
-      classNames={{
-        table: cn(
-          'align-top items-start justify-start',
-          {
-            'min-h-[400px]': isLoading || !rows,
-          },
-          classNames?.table,
-        ),
-        wrapper: cn(
-          'max-h-[600px] overflow-hidden',
-          classNames?.wrapper,
-        ),
-        base: cn(
-          'overflow-x-auto overflow-y-auto flex-1 py-5 max-h-[400px]',
-          { 'min-h-max': pages <= 1 },
-        ),
-      }}
-      // classNames={}
-      // showSelectionCheckboxes
-      // selectionMode="multiple"
-      bottomContent={bottomContent}
-      className="max-h-[1080px]"
-      removeWrapper={removeWrapper}
-      selectedKeys={selectedKeys}
-      selectionBehavior={selectionBehavior}
-      selectionMode="single"
-      sortDescriptor={sortDescriptor as any}
-      topContent={topContent}
-      onRowAction={(key) => onRowAction(key)}
-      onSelectionChange={setSelectedKeys}
-      onSortChange={setSortDescriptor as any}
-    >
-      <TableHeader className="fixed" columns={headerColumns}>
-        {(column) => (
-          <TableColumn
-            key={column.uid}
-            align={column.uid === 'status' ? 'center' : 'start'}
-            allowsSorting={column.sortable}
-          >
-            {column.name}
-          </TableColumn>
-        )}
-      </TableHeader>
-      <TableBody
-        // align={"top" as any}
-        emptyContent={emptyContent}
-        isLoading={isLoading}
-        items={sortedItems}
-        loadingContent={loadingContent}
+    <>
+      <Table
+        isHeaderSticky
+        isStriped
+        aria-label="Example table with custom cells"
+        classNames={{
+          table: cn(
+            'align-top items-start justify-start',
+            {
+              'min-h-[400px]': isLoading || !rows,
+            },
+            classNames?.table,
+          ),
+          wrapper: cn('max-h-[600px] overflow-hidden', classNames?.wrapper),
+          base: cn(
+            'overflow-x-auto overflow-y-auto flex-1 py-5 max-h-[400px]',
+            { 'min-h-max': pages <= 1 },
+          ),
+          tr: 'h-12',
+          td: 'py-1',
+        }}
+        // classNames={}
+        // showSelectionCheckboxes
+        // selectionMode="multiple"
+        // bottomContent={bottomContent}
+        className="max-h-[1080px]"
+        removeWrapper={removeWrapper}
+        selectedKeys={selectedKeys}
+        selectionBehavior={selectionBehavior}
+        selectionMode="single"
+        sortDescriptor={sortDescriptor as any}
+        topContent={topContent}
+        onRowAction={(key) => onRowAction(key)}
+        onSelectionChange={setSelectedKeys}
+        onSortChange={setSortDescriptor as any}
       >
-        {(item) => (
-          <TableRow
-            key={
-              useRowDataAsKey
-                ? item
-                : rowKey
-                  ? item?.[rowKey]
-                  : item?.transactionID || item?.ID
-            }
-            // align="top"
-          >
-            {(columnKey) => (
-              <TableCell>{renderCell(item, columnKey)}</TableCell>
-            )}
-          </TableRow>
-        )}
-      </TableBody>
-    </Table>
+        <TableHeader className="fixed" columns={headerColumns}>
+          {(column) => (
+            <TableColumn
+              key={column.uid}
+              align={column.uid === 'status' ? 'center' : 'start'}
+              allowsSorting={column.sortable}
+            >
+              {column.name}
+            </TableColumn>
+          )}
+        </TableHeader>
+        <TableBody
+          // align={"top" as any}
+          emptyContent={emptyContent}
+          isLoading={isLoading}
+          items={sortedItems}
+          loadingContent={loadingContent}
+        >
+          {(item) => (
+            <TableRow
+              key={
+                useRowDataAsKey
+                  ? item
+                  : rowKey
+                    ? item?.[rowKey]
+                    : item?.transactionID || item?.ID
+              }
+              // align="top"
+            >
+              {(columnKey) => (
+                <TableCell>{renderCell(item, columnKey)}</TableCell>
+              )}
+            </TableRow>
+          )}
+        </TableBody>
+      </Table>
+      {/* RENDER BOTTOM PAGINATION */}
+      {bottomContent}
+    </>
   );
 }

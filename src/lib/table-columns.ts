@@ -59,12 +59,12 @@ export const BULK_REPORTS_COLUMNS: Columns = [
 ];
 
 export const BULK_TRANSACTIONS_COLUMN: Columns = [
-  { name: 'DATE', uid: 'created_at', sortable: true },
   { name: 'NAME', uid: 'batch_name', sortable: true },
   { name: 'TOTAL RECORDS', uid: 'number_of_records', sortable: true },
   { name: 'TOTAL AMOUNT', uid: 'total_amount', sortable: true },
-  { name: 'SERVICE', uid: 'service', sortable: true },
-  { name: 'LAST MODIFIED', uid: 'updated_at', sortable: true },
+  { name: 'DATE', uid: 'created_at', sortable: true },
+  // { name: 'SERVICE', uid: 'service', sortable: true }, // DIRECT OR VOUCHER
+  { name: 'LAST UPDATED', uid: 'updated_at', sortable: true },
   { name: 'STATUS', uid: 'status', sortable: true },
   { name: 'ACTIONS', uid: 'actions' },
 ];

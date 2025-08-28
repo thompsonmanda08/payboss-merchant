@@ -25,6 +25,7 @@ import { TRANSACTION_STATUS_COLOR_MAP } from '@/lib/constants';
 import { BULK_TRANSACTIONS_COLUMN } from '@/lib/table-columns';
 import { cn, formatDate } from '@/lib/utils';
 import { Pagination as PaginationType, DateRangeFilter } from '@/types';
+import CardHeader from '../base/card-header';
 
 // DEFINE FILTERABLE SERVICES
 const SERVICE_FILTERS = [
@@ -42,11 +43,9 @@ const SERVICE_FILTERS = [
 export default function BulkTransactionsTable({
   workspaceID,
   dateRange,
-  pagination,
 }: {
   workspaceID: string;
   dateRange?: DateRangeFilter;
-  pagination?: PaginationType;
 }) {
   const thirtyDaysAgoDate = new Date();
   thirtyDaysAgoDate.setDate(thirtyDaysAgoDate.getDate() - 30);
@@ -59,24 +58,24 @@ export default function BulkTransactionsTable({
   const permissions = workspaceInit?.data?.workspacePermissions;
 
   const { setSelectedBatch, setOpenBatchDetailsModal } = usePaymentsStore();
-  const [filters, setFilters] = React.useState<
-    PaginationType & DateRangeFilter
-  >({
+  const [filters, setFilters] = React.useState<DateRangeFilter>({
     start_date: dateRange?.start_date || start_date,
     end_date: dateRange?.end_date || end_date,
-    page: pagination?.page || 1,
-    limit: pagination?.limit || 10,
   });
+  const [page, setPage] = React.useState(1);
+  const [rowsPerPage, setRowsPerPage] = React.useState(10);
 
   // DATA FETCHING
   const { data: bulkTransactionsResponse, isLoading } = useBulkTransactions({
     workspaceID,
-    filters,
+    filters: {
+      start_date: filters.start_date,
+      end_date: filters.end_date,
+      page: page,
+      limit: rowsPerPage,
+    },
   });
 
-  const handlePageChange = (page: number) => {
-    setFilters({ ...filters, page });
-  };
   const updateFilters = useCallback(
     (fields: Partial<typeof filters>) => {
       setFilters((prev) => ({ ...prev, ...fields }));
@@ -86,9 +85,8 @@ export default function BulkTransactionsTable({
 
   const rows = bulkTransactionsResponse?.data?.batches || [];
   const columns = BULK_TRANSACTIONS_COLUMN;
-  const PAGINATION = {
-    page: filters.page,
-    limit: filters.limit,
+  const pagination = {
+    page,
     ...bulkTransactionsResponse?.data?.pagination, // PAGINATION DETAILS FROM SERVER
   };
 
@@ -104,14 +102,10 @@ export default function BulkTransactionsTable({
   const [serviceProtocolFilter, setServiceProtocolFilter] =
     React.useState('all');
 
-  const [rowsPerPage, setRowsPerPage] = React.useState(filters.limit || 10);
-
   const [sortDescriptor, setSortDescriptor] = React.useState({
     column: 'amount',
     direction: 'ascending',
   });
-
-  const [page, setPage] = React.useState(1);
 
   const hasSearchFilter = Boolean(filterValue);
 
@@ -145,26 +139,25 @@ export default function BulkTransactionsTable({
     }
 
     return filteredRows;
-  }, [rows, filterValue, serviceProtocolFilter]);
+  }, [rows, filterValue, serviceProtocolFilter, pagination.page]);
 
-  const pages = Math.ceil(filteredItems.length / rowsPerPage);
-
-  const items = React.useMemo(() => {
-    const start = (page - 1) * rowsPerPage;
-    const end = start + rowsPerPage;
-
-    return filteredItems.slice(start, end);
-  }, [page, filteredItems, rowsPerPage]);
+  const pages = pagination?.total_pages || 1;
 
   const sortedItems = React.useMemo(() => {
-    return [...items].sort((a, b) => {
-      const first = a[sortDescriptor.column];
-      const second = b[sortDescriptor.column];
+    // If no sort descriptor is set, return items as-is (no sorting)
+    if (!sortDescriptor.column || !sortDescriptor.direction) {
+      return filteredItems;
+    }
+
+    return [...filteredItems].sort((a, b) => {
+      const sortColumn = sortDescriptor.column || 'created_at';
+      const first = a[sortColumn];
+      const second = b[sortColumn];
       const cmp = first < second ? -1 : first > second ? 1 : 0;
 
       return sortDescriptor.direction === 'descending' ? -cmp : cmp;
     });
-  }, [sortDescriptor, items]);
+  }, [sortDescriptor, filteredItems]);
 
   const renderCell = React.useCallback((row: any, columnKey: string | Key) => {
     const cellValue = row[String(columnKey)];
@@ -256,6 +249,22 @@ export default function BulkTransactionsTable({
     }
   }, []);
 
+  const onNextPage = React.useCallback(() => {
+    const nextPage = page + 1;
+    if (nextPage <= (pagination?.total_pages || 1)) {
+      setPage(nextPage);
+      updateFilters({ page: nextPage });
+    }
+  }, [page, pagination?.total_pages, updateFilters]);
+
+  const onPreviousPage = React.useCallback(() => {
+    const prevPage = page - 1;
+    if (prevPage >= 1) {
+      setPage(prevPage);
+      updateFilters({ page: prevPage });
+    }
+  }, [page, updateFilters]);
+
   const loadingContent = React.useMemo(() => {
     return (
       <div className="mt-24 flex flex-1 items-center rounded-lg">
@@ -284,41 +293,42 @@ export default function BulkTransactionsTable({
 
   const bottomContent = React.useMemo(() => {
     return (
-      <div className="flex w-full items-center justify-between">
+      <div className="flex w-full mt-2 items-center justify-between">
         <span className="text-small text-foreground-400">
-          Total: {hasSearchFilter ? items.length : PAGINATION?.total || 0}{' '}
-          transactions
+          Total:{' '}
+          {hasSearchFilter ? filteredItems.length : pagination?.total || 0}{' '}
+          Batches
         </span>
         <Pagination
           isCompact
           showControls
           showShadow
           color="primary"
-          page={PAGINATION?.page || page}
-          total={PAGINATION?.total_pages || pages || 1}
-          onChange={(page: any) => {
-            if (!handlePageChange) {
-              setPage(Number(page));
-            } else {
-              handlePageChange(page);
-              setPage(Number(page));
-            }
-          }}
+          page={pagination?.page || page}
+          total={pagination?.total_pages || pages || 1}
+          onChange={(page: any) => setPage(page)}
         />
-        <label className="flex min-w-[180px] items-center gap-2 text-nowrap text-sm font-medium text-foreground-400">
-          Rows per page:{' '}
-          <SelectField
+        <div className="hidden justify-end gap-2 sm:flex">
+          <Button
+            isDisabled={pages === 1}
             size="sm"
-            className="h-8 min-w-fit bg-transparent text-sm text-foreground-400 outline-none"
-            defaultValue={10}
-            options={['5', '10', '15', '20']}
-            placeholder={rowsPerPage.toString()}
-            onChange={onRowsPerPageChange}
-          />
-        </label>
+            variant="flat"
+            onPress={onPreviousPage}
+          >
+            Previous
+          </Button>
+          <Button
+            isDisabled={page >= (pagination?.total_pages || 1)}
+            size="sm"
+            variant="flat"
+            onPress={onNextPage}
+          >
+            Next
+          </Button>
+        </div>
       </div>
     );
-  }, [rows, pages]);
+  }, [rows, pages, pagination, page, onNextPage, onPreviousPage]);
 
   const topContent = React.useMemo(() => {
     return (
@@ -362,6 +372,7 @@ export default function BulkTransactionsTable({
 
             {permissions?.can_initiate && (
               <Button
+                size="md"
                 as={Link} // BY PASS VOUCHER
                 color="primary"
                 href={`/dashboard/${workspaceID}/disbursements/create/direct?protocol=direct`}
@@ -387,57 +398,67 @@ export default function BulkTransactionsTable({
   ]);
 
   return (
-    <Table
-      isHeaderSticky
-      isStriped
-      removeWrapper
-      aria-label="Transactions table with custom cells"
-      bottomContent={bottomContent}
-      classNames={{
-        table: cn(
-          'align-top min-h-[400px] w-full overflow-scroll items-center justify-center',
-        ),
-        base: cn('overflow-x-auto', { '': pages <= 1 }),
-      }}
-      selectedKeys={selectedKeys}
-      sortDescriptor={sortDescriptor as any}
-      topContent={topContent}
-      onSelectionChange={setSelectedKeys as any}
-      onSortChange={setSortDescriptor as any}
-    >
-      <TableHeader className="fixed w-full" columns={headerColumns}>
-        {(column) => (
-          <TableColumn
-            key={column.uid}
-            align={
-              column.uid === 'actions' || column.uid === 'status'
-                ? 'center'
-                : 'start'
-            }
-            allowsSorting={column.sortable}
-          >
-            {column.name}
-          </TableColumn>
-        )}
-      </TableHeader>
-      <TableBody
-        // align="top"
-        emptyContent={emptyContent}
-        isLoading={isLoading}
-        items={isLoading ? [] : sortedItems}
-        loadingContent={loadingContent}
+    <>
+      <Table
+        isHeaderSticky
+        isStriped
+        // removeWrapper
+        aria-label="Transactions table with custom cells"
+        // bottomContent={bottomContent}
+        className="max-h-[780px]"
+        classNames={{
+          table: cn('min-h-[300px]', {
+            'min-h-max': pages <= 1,
+          }),
+          wrapper: cn('min-h-max bg-transparent shadow-none px-0', {
+            'min-h-max': pages <= 1,
+          }),
+          tr: 'h-12',
+          td: 'py-1',
+        }}
+        selectedKeys={selectedKeys}
+        sortDescriptor={sortDescriptor as any}
+        topContent={topContent}
+        onSelectionChange={setSelectedKeys as any}
+        onSortChange={setSortDescriptor as any}
       >
-        {(item) => (
-          <TableRow
-            key={item?.id || item}
-            // align="top"
-          >
-            {(columnKey) => (
-              <TableCell>{renderCell(item, columnKey)}</TableCell>
-            )}
-          </TableRow>
-        )}
-      </TableBody>
-    </Table>
+        <TableHeader className="fixed w-full" columns={headerColumns}>
+          {(column) => (
+            <TableColumn
+              key={column.uid}
+              align={
+                column.uid === 'actions' || column.uid === 'status'
+                  ? 'center'
+                  : 'start'
+              }
+              allowsSorting={column.sortable}
+            >
+              {column.name}
+            </TableColumn>
+          )}
+        </TableHeader>
+        <TableBody
+          // align="top"
+          emptyContent={emptyContent}
+          isLoading={isLoading}
+          items={isLoading ? [] : sortedItems}
+          loadingContent={loadingContent}
+        >
+          {(item) => (
+            <TableRow
+              key={item?.id || item}
+              // align="top"
+            >
+              {(columnKey) => (
+                <TableCell>{renderCell(item, columnKey)}</TableCell>
+              )}
+            </TableRow>
+          )}
+        </TableBody>
+      </Table>
+
+      {/* RENDER BOTTOM PAGINATION */}
+      {bottomContent}
+    </>
   );
 }

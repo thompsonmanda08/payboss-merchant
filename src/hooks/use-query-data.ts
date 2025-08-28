@@ -14,6 +14,7 @@ import { getSubscriptionPacks } from '@/app/_actions/subscription-actions';
 import {
   getAllBulkTransactions,
   getBatchDetails,
+  getBulkAnalyticReports,
   getCollectionLatestTransactions,
   getCollectionsReport,
   getRecentInvoices,
@@ -150,7 +151,7 @@ export const useBulkTransactions = ({
   filters,
 }: {
   workspaceID: string;
-  filters?: DateRangeFilter;
+  filters?: DateRangeFilter & Pagination;
 }) =>
   useQuery({
     queryKey: [QUERY_KEYS.BULK_TRANSACTIONS, filters, workspaceID],
@@ -307,6 +308,23 @@ export const useCollectionReports = ({
     staleTime: Infinity,
   });
 };
+
+export const useDisbursementsReports = ({
+  workspaceID,
+  service,
+  filters,
+}: {
+  workspaceID: string;
+  service: 'direct' | 'voucher';
+  filters: DateRangeFilter & Pagination;
+}) => {
+  return useQuery({
+    queryKey: [QUERY_KEYS.DISBURSEMENTS_REPORTS, service, filters, workspaceID],
+    queryFn: () => getBulkAnalyticReports(workspaceID, service, filters),
+    staleTime: Infinity,
+  });
+};
+
 export const useWalletReports = ({
   workspaceID,
   filters,

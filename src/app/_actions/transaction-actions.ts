@@ -5,7 +5,7 @@ import authenticatedApiClient, {
   handleError,
   successResponse,
 } from '@/lib/api-config';
-import { APIResponse, DateRangeFilter } from '@/types';
+import { APIResponse, DateRangeFilter, Pagination } from '@/types';
 import { revalidatePath } from 'next/cache';
 
 // ****************** ******************************** ************************** //
@@ -29,7 +29,7 @@ import { revalidatePath } from 'next/cache';
  */
 export async function getAllBulkTransactions(
   workspaceID: string,
-  filters?: DateRangeFilter,
+  filters?: DateRangeFilter & Pagination,
 ): Promise<APIResponse> {
   // const session = await getUserSession()
   // const merchantID = session?.user?.merchantID
@@ -265,12 +265,14 @@ export async function getWalletPrefundHistory(
  */
 export async function getBulkAnalyticReports(
   workspaceID: string,
-  dateFilter: any,
+  service: string,
+  dateFilter: DateRangeFilter & Pagination,
 ): Promise<APIResponse> {
   if (!workspaceID) {
     return handleBadRequest('Workspace ID is required');
   }
 
+  // const url = `analytics/merchant/workspace/${workspaceID}/bulk/${service}/payments`;
   const url = `analytics/merchant/workspace/${workspaceID}/bulk/payments`;
 
   try {
