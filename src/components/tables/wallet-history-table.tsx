@@ -179,7 +179,6 @@ export default function WalletHistoryTable({
       <div className="w-full">
         <CustomTable
           removeWrapper
-          
           columns={WALLET_HISTORY_COLUMNS}
           rows={transactionData.map((row: any) => ({
             ...row,
@@ -258,7 +257,7 @@ export default function WalletHistoryTable({
           emptyDescriptionText="You have not made any wallet transactions yet."
           permissions={permissions}
           actionHandler={{
-            enabled: true,
+            enabled: false, // ENABLE WHEN CREATE PREFUND ON MODAL IS ENABLED
             buttonText: 'Create Prefund',
             onAction: handleCreatePrefund,
           }}

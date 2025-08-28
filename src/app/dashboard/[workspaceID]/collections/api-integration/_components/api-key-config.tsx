@@ -1,12 +1,5 @@
 'use client';
-import {
-  Plus,
-  Copy,
-  RotateCcw,
-  Eye,
-  EyeOff,
-  Settings,
-} from 'lucide-react';
+import { Plus, Copy, RotateCcw, Eye, EyeOff, Settings } from 'lucide-react';
 import {
   Spinner,
   Tooltip,
@@ -242,7 +235,7 @@ const APIKeyConfig = ({ workspaceID }: { workspaceID: string }) => {
             }
             title={'API Key'}
           />
-          {Boolean(API_KEYS?.length < 0) && (
+          {!Boolean(API_KEYS?.length > 0 || isLoadingConfig) && (
             <Button
               endContent={<Plus className="h-5 w-5" />}
               isDisabled={isLoadingConfig || Boolean(API_KEYS?.length > 0)}
