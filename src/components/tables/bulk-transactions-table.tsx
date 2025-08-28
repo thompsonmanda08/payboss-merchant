@@ -403,13 +403,14 @@ export default function BulkTransactionsTable({
         // removeWrapper
         aria-label="Transactions table with custom cells"
         // bottomContent={bottomContent}
-        className="max-h-[780px]"
+        className="max-h-[780px] "
         classNames={{
-          table: cn('min-h-[300px]', {
-            'min-h-max': pages <= 1,
+          base: 'min-h-max',
+          table: cn('min-h-[400px] ', {
+            'min-h-[400px]': pages <= 1,
           }),
-          wrapper: cn('min-h-max bg-transparent shadow-none px-0', {
-            'min-h-max': pages <= 1,
+          wrapper: cn('bg-transparent shadow-none px-0', {
+            // 'min-h-max': pages <= 1,
           }),
           tr: 'h-12',
           td: 'py-1',
