@@ -405,14 +405,14 @@ function SideNavBar({ user }: { user: User }) {
             </DropdownButton>
           </div>
           {Boolean(isLoading || isPending || !workspaceID) ? (
-            <div className="flex h-full w-[380px] flex-col space-y-6 p-5">
+            <div className="flex w-full flex-col justify-between space-y-6">
               <Skeleton className="mb-4 h-16 w-full rounded-xl" />
-              <div className="h-full space-y-4">
-                {Array.from({ length: 5 }).map((_, index) => (
-                  <Skeleton key={index} className="h-8 w-full rounded-lg" />
+              <div className="space-y-4">
+                {Array.from({ length: 7 }).map((_, index) => (
+                  <Skeleton key={index} className="h-10 w-full rounded-lg" />
                 ))}
               </div>
-              <Skeleton className="mt-auto h-[40px] w-full rounded-xl" />
+              <Skeleton className="mt-24 h-24 w-full rounded-xl" />
             </div>
           ) : (
             <SideNavItems
