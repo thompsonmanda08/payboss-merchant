@@ -1,10 +1,10 @@
 import {
-  RotateCcw as ArrowPathIcon,
   Lock as LockClosedIcon,
   Unlock as LockOpenIcon,
   PenSquare as PencilSquareIcon,
   Plus as PlusIcon,
   Trash2 as TrashIcon,
+  UserLock,
 } from 'lucide-react';
 import {
   Table,
@@ -297,7 +297,7 @@ export default function UsersTable({
                       setOpenResetPasswordPrompt(true);
                     }}
                   >
-                    <ArrowPathIcon className="h-5 w-5" />
+                    <UserLock className="h-5 w-5" />
                   </span>
                 </Tooltip>
               </>

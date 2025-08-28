@@ -21,7 +21,8 @@ export default function Register({
   const router = useRouter();
 
   return (
-    <div className="relative flex min-w-0 flex-col break-words rounded-2xl border-0 bg-transparent bg-clip-border shadow-none ">
+    /* MAKE THIS DIV FULL TO GET THE CARD TO COVER THE WHOLE PAGE */
+    <div className="flex-col flex">
       {/********************* REGISTER FORM *********************/}
       {isLoading ? (
         <Card className="w-full p-40 aspect-square shadow-none items-center justify-center self-center">

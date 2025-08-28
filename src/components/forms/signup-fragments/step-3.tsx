@@ -1,8 +1,8 @@
 //BUSINESS REGISTRATION STATUS
 'use client';
 import { motion } from 'framer-motion';
-import Image from 'next/image';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 
 import CardHeader from '@/components/base/card-header';
 import { Input } from '@/components/ui/input-field';
@@ -12,8 +12,10 @@ import { staggerContainerItemVariants } from '@/lib/constants';
 import { STEPS } from '../signup-form';
 
 // CREATE NEW ADMIN USER
-export default function Step4({ updateDetails, backToStart }: any) {
-  const { newAdminUser, error, setError } = useAuthStore();
+export default function Step4({ updateDetails }: any) {
+  const { newAdminUser, error } = useAuthStore();
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   useEffect(() => {
     updateDetails(STEPS[3], { role: 'owner', changePassword: false });
@@ -22,35 +24,12 @@ export default function Step4({ updateDetails, backToStart }: any) {
   return (
     <>
       <CardHeader
-        handleClose={() => backToStart()}
+        // handleClose={() => backToStart()}
         infoText={'Create a new admin user to manage your business on PayBoss.'}
-        title="Create New Admin User"
+        title="User Account"
       />
 
       <div className="flex w-full flex-col gap-4 md:flex-row">
-        <div className="hidden w-full flex-1 flex-col gap-y-2 lg:flex">
-          <motion.div
-            className="flex w-full flex-col gap-5"
-            variants={staggerContainerItemVariants}
-          >
-            <div className="mx-auto aspect-square w-60 ">
-              <Image
-                alt={'image'}
-                className="w-fit object-contain"
-                height={320}
-                src={'/images/auth-img.png'}
-                width={440}
-              />
-            </div>
-            <div className="mx-auto flex flex-col items-center justify-center">
-              <h2 className="heading-5 ">Account Approval</h2>
-              <p className="text-center text-sm  text-foreground/50">
-                Gain unrestricted access by submitting the additional required
-                KYC documentation.
-              </p>
-            </div>
-          </motion.div>
-        </div>
         <div className="flex w-full flex-1 flex-col gap-y-2">
           <motion.div
             className="flex w-full gap-2"
@@ -125,7 +104,7 @@ export default function Step4({ updateDetails, backToStart }: any) {
             />
           </motion.div>
           <motion.div
-            className="w-full"
+            className="w-full relative"
             variants={staggerContainerItemVariants}
           >
             <Input
@@ -136,15 +115,27 @@ export default function Step4({ updateDetails, backToStart }: any) {
               placeholder="Create New password"
               required={true}
               title="Must contain at least 8 characters, including uppercase letters, lowercase letters, and numbers"
-              type="password"
+              type={showPassword ? 'text' : 'password'}
               value={newAdminUser?.password}
               onChange={(e) => {
                 updateDetails(STEPS[3], { password: e.target.value });
               }}
+              classNames={{
+                input: 'pr-12',
+              }}
             />
+            {newAdminUser?.password?.length > 0 && (
+              <button
+                type="button"
+                className="absolute right-4 bottom-0 h-12 flex items-center justify-center text-foreground/60 hover:text-foreground transition-colors"
+                onClick={() => setShowPassword(!showPassword)}
+              >
+                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            )}
           </motion.div>
           <motion.div
-            className="w-full"
+            className="w-full relative"
             variants={staggerContainerItemVariants}
           >
             <Input
@@ -153,12 +144,24 @@ export default function Step4({ updateDetails, backToStart }: any) {
               name="password2"
               placeholder="Confirm New password"
               required={true}
-              type="password"
+              type={showConfirmPassword ? 'text' : 'password'}
               value={newAdminUser?.confirmPassword}
               onChange={(e) => {
                 updateDetails(STEPS[3], { confirmPassword: e.target.value });
               }}
+              classNames={{
+                input: 'pr-12',
+              }}
             />
+            {newAdminUser?.confirmPassword?.length > 0 && (
+              <button
+                type="button"
+                className="absolute right-4 bottom-0 h-12 flex items-center justify-center text-foreground/60 hover:text-foreground transition-colors"
+                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+              >
+                {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            )}
           </motion.div>
         </div>
       </div>

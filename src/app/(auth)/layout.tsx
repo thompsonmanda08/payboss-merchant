@@ -1,8 +1,8 @@
 'use client';
 import BackgroundSVG from '@/components/base/background-svg';
 import Logo from '@/components/base/payboss-logo';
-import { LadyBoss } from '@/components/landing-sections/hero-section';
 import { backgroundAuthImage } from '@/lib/constants';
+import { cn } from '@/lib/utils';
 import Image from 'next/image';
 import type React from 'react';
 export default function AuthLayout({
@@ -18,8 +18,15 @@ export default function AuthLayout({
         <Logo isBlack className=" " />
       </div>
       <div className="hidden lg:flex flex-1 items-end justify-end relative">
-        <div className="absolute bottom-0 right-0"></div>
-        <LadyBoss className="z-50 fixed left-1/4  bottom-0" />
+        <Image
+          priority
+          unoptimized
+          alt="Official LadyBoss"
+          className={cn('object-contain z-50 absolute right-24 bottom-0')}
+          height={800}
+          src={'/images/like-a-boss.png'}
+          width={600}
+        />
 
         <div
           className="w-full h-full relative overflow-clip z-10 "

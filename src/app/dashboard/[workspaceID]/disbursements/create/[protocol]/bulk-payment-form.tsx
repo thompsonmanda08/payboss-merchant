@@ -1,5 +1,4 @@
 'use client';
-import { Skeleton } from '@heroui/react';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
@@ -30,17 +29,6 @@ export const STEPS = [
     infoText: 'Provide details for the payment action batch files',
     step: 'Details',
   },
-  // {
-  //   title: 'Create a payment - File Record Validation',
-  //   infoText:
-  //     'The validation will make sure all record entries do not cause internal errors',
-  //   step: 'Validation',
-  // },
-  // {
-  //   title: 'Create a payment - Approval Status',
-  //   infoText: 'Approvals can only be done by account admins',
-  //   step: 'Approval',
-  // },
 ];
 
 export default function BulkPaymentForm({
@@ -53,16 +41,8 @@ export default function BulkPaymentForm({
   const router = useRouter();
 
   // ** INITIALIZEs PAYMENT STATE **//
-  const {
-    openAllRecordsModal,
-    openValidRecordsModal,
-    openInvalidRecordsModal,
-    setLoading,
-    paymentAction,
-    setPaymentAction,
-    setError,
-    selectedBatch,
-  } = usePaymentsStore();
+  const { setLoading, paymentAction, setPaymentAction, setError } =
+    usePaymentsStore();
 
   //************ STEPS TO CREATE A BULK PAYMENT ACTION *****************/
   const {
@@ -93,17 +73,6 @@ export default function BulkPaymentForm({
       protocol={protocol}
       workspaceID={workspaceID}
     />,
-    // <ValidationDetails
-    //   key={'step-4'}
-    //   batch={selectedBatch}
-    //   navigateForward={goForward}
-    //   workspaceID={workspaceID}
-    // />,
-    // <ApproverAction
-    //   key={'step-5'}
-    //   batch={selectedBatch}
-    //   workspaceID={workspaceID}
-    // />,
   ]);
 
   function goForward() {

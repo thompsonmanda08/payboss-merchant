@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Enable additional utilities */
+@import "tailwindcss/utilities" layer(utilities);
 @plugin '../../hero.ts';
 @source '../../node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx}';
 
@@ -122,6 +124,20 @@
   /* Container centering */
   --container-center: true;
   --container-padding: 2rem;
+
+  /* Spacing scale to ensure all spacing utilities work */
+  --spacing-0: 0px;
+  --spacing-1: 0.25rem;
+  --spacing-2: 0.5rem;
+  --spacing-3: 0.75rem;
+  --spacing-4: 1rem;
+  --spacing-5: 1.25rem;
+  --spacing-6: 1.5rem;
+  --spacing-8: 2rem;
+  --spacing-10: 2.5rem;
+  --spacing-12: 3rem;
+  --spacing-16: 4rem;
+  --spacing-20: 5rem;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);

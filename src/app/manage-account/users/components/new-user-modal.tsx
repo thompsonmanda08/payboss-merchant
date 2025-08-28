@@ -196,7 +196,7 @@ function CreateOrUpdateUser({
       addToast({
         title: 'Success',
         color: 'success',
-        description: 'User updated successfully!',
+        description: `${newUser?.first_name}' role updated!`,
       });
       setError({ status: false, message: '' });
       setLoading(false);

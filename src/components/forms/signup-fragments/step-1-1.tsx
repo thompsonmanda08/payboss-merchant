@@ -88,7 +88,7 @@ export default function Step1_TPIN({
         infoText={'Enter your TPIN to retrieve your business information.'}
         title="Verify your identity"
       />
-      <div className="flex w-full flex-col items-center justify-center gap-6">
+      <div className="flex w-full min-w-lg flex-col items-center justify-center gap-6">
         <div className="flex w-full flex-1 flex-col gap-2 md:flex-row">
           <motion.div
             className="flex w-full flex-col items-end justify-center gap-2 md:flex-row"
@@ -114,7 +114,7 @@ export default function Step1_TPIN({
               loadingText={'Validating...'}
               onPress={handleTPINValidation}
             >
-              Validate TPIN
+              Validate
             </Button>
           </motion.div>
         </div>

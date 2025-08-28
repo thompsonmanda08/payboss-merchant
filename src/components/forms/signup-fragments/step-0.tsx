@@ -47,7 +47,7 @@ export default function Step0({
             variants={staggerContainerItemVariants}
           >
             <CustomRadioButton
-              description="Take control of your business and it's financial operations"
+              description="Take control of your business"
               value="NEW"
             >
               <p className="mb-1 font-semibold">New Account</p>
@@ -60,7 +60,7 @@ export default function Step0({
             variants={staggerContainerItemVariants}
           >
             <CustomRadioButton
-              description="Pick up from where you left off creating your account."
+              description="Pick up from where you left off"
               disabled={true}
               value="CONTINUE"
             >

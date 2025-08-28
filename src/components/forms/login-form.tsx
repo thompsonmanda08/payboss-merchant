@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 
 import { authenticateUser } from '@/app/_actions/auth-actions';
 import { Input } from '@/components/ui/input-field';
@@ -25,6 +26,7 @@ function LoginForm() {
     resetAuthData,
   } = useAuthStore();
   const router = useRouter();
+  const [showPassword, setShowPassword] = useState(false);
 
   async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -107,18 +109,32 @@ function LoginForm() {
           }}
         />
 
-        <Input
-          aria-describedby="password-addon"
-          aria-label="Password"
-          isInvalid={error?.onFields}
-          label="Password"
-          name="password"
-          placeholder="Enter Password"
-          type="password"
-          onChange={(e) => {
-            updateLoginDetails({ password: e.target.value });
-          }}
-        />
+        <div className="relative">
+          <Input
+            aria-describedby="password-addon"
+            aria-label="Password"
+            isInvalid={error?.onFields}
+            label="Password"
+            name="password"
+            placeholder="Enter Password"
+            type={showPassword ? 'text' : 'password'}
+            onChange={(e) => {
+              updateLoginDetails({ password: e.target.value });
+            }}
+            classNames={{
+              input: 'pr-12'
+            }}
+          />
+          {loginDetails?.password?.length > 0 && (
+            <button
+              type="button"
+              className="absolute right-3 bottom-0 h-12 flex items-center justify-center text-foreground/60 hover:text-foreground transition-colors"
+              onClick={() => setShowPassword(!showPassword)}
+            >
+              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
+          )}
+        </div>
         <p className="-mt-1 ml-1 text-xs font-medium text-foreground/60 xl:text-sm">
           Forgot password?{' '}
           <Link
