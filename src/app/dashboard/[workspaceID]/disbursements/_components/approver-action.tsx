@@ -1,6 +1,8 @@
 'use client';
-import { useDisclosure, addToast, Checkbox } from '@heroui/react';
+import { useDisclosure, addToast, Checkbox, Alert } from '@heroui/react';
 import { useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
+import { CheckCircle } from 'lucide-react';
 import React, { useState } from 'react';
 
 import {
@@ -12,20 +14,31 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input-field';
 import usePaymentsStore from '@/context/payment-store';
 import { useWorkspaceInit } from '@/hooks/use-query-data';
-import { QUERY_KEYS } from '@/lib/constants';
 import { formatCurrency } from '@/lib/utils';
 
 const ApproverAction = ({ workspaceID }: { workspaceID: string }) => {
   const queryClient = useQueryClient();
+  const router = useRouter();
   const { isOpen, onClose, onOpen } = useDisclosure();
+  const {
+    isOpen: isSubmitOpen,
+    onClose: onSubmitClose,
+    onOpen: onSubmitOpen,
+  } = useDisclosure();
+  const {
+    isOpen: isSuccessOpen,
+    onClose: onSuccessClose,
+    onOpen: onSuccessOpen,
+  } = useDisclosure();
   const [agreed, setAgreed] = useState(true);
+  const [successMessage, setSuccessMessage] = useState('');
 
   const {
     closeRecordsModal,
     setOpenBatchDetailsModal,
     selectedBatch: batch,
     setLoading,
-    loading,
+    error,
     setError,
   } = usePaymentsStore();
 
@@ -42,8 +55,7 @@ const ApproverAction = ({ workspaceID }: { workspaceID: string }) => {
   });
 
   async function handleApproval() {
-    setIsLoading(true);
-
+    setError({ status: false, message: '' });
     if (!permissions?.can_approve) {
       addToast({
         color: 'danger',
@@ -69,6 +81,10 @@ const ApproverAction = ({ workspaceID }: { workspaceID: string }) => {
         color: 'danger',
         description: 'Insufficient funds in workspace wallet',
       });
+      setError({
+        status: true,
+        message: 'Insufficient funds in workspace wallet',
+      });
 
       return;
     }
@@ -80,10 +96,15 @@ const ApproverAction = ({ workspaceID }: { workspaceID: string }) => {
         color: 'danger',
         description: 'Review reason is required!',
       });
+      setError({
+        status: true,
+        message: 'Review reason is required!',
+      });
 
       return;
     }
 
+    setIsLoading(true);
     const response = await reviewBatch(batch?.id, approve);
 
     // selectedActionType.name == PAYMENT_SERVICE_TYPES[0].name
@@ -96,6 +117,10 @@ const ApproverAction = ({ workspaceID }: { workspaceID: string }) => {
         title: 'Error',
         color: 'danger',
         description: response?.message,
+      });
+      setError({
+        status: true,
+        message: response?.message,
       });
 
       return;
@@ -110,15 +135,8 @@ const ApproverAction = ({ workspaceID }: { workspaceID: string }) => {
     });
 
     // PERFORM QUERY INVALIDATION TO UPDATE THE STATE OF THE UI
-    queryClient.invalidateQueries({
-      queryKey: [QUERY_KEYS.BATCH_DETAILS],
-    });
-    queryClient.invalidateQueries({
-      queryKey: [QUERY_KEYS.BATCH_DETAILS, batch?.id],
-    });
-    queryClient.invalidateQueries({
-      queryKey: [QUERY_KEYS.BULK_TRANSACTIONS, workspaceID],
-    });
+    queryClient.invalidateQueries();
+
     closeRecordsModal();
     setOpenBatchDetailsModal(false);
     onClose();
@@ -130,13 +148,16 @@ const ApproverAction = ({ workspaceID }: { workspaceID: string }) => {
     onOpen();
   }
 
-  function handleClosePrompt() {
+  function handleClosePrompts() {
     setApprove({
       action: 'approve', //approve or reject
       remarks: '',
     });
+    setError({ status: false, message: '' });
     setIsApproval(true);
     setIsLoading(false);
+    onSuccessClose();
+    onSubmitClose();
     onClose();
   }
 
@@ -193,22 +214,28 @@ const ApproverAction = ({ workspaceID }: { workspaceID: string }) => {
     }
 
     // PERFORM QUERY INVALIDATION TO UPDATE THE STATE OF THE UI
-    queryClient.invalidateQueries({
-      queryKey: [QUERY_KEYS.BATCH_DETAILS, batch?.id],
-    });
-    queryClient.invalidateQueries({
-      queryKey: [QUERY_KEYS.BULK_TRANSACTIONS, workspaceID],
-    });
+    queryClient.invalidateQueries();
 
     addToast({
       title: 'Success',
       color: 'success',
       description: 'Records submitted successfully!',
     });
-    onClose();
-    setLoading(false);
+
+    setSuccessMessage('Batch has been successfully submitted for approval!');
+    handleClosePrompts();
+    onSuccessOpen();
 
     return;
+  }
+
+  function handleSuccessClose() {
+    onSuccessClose();
+    closeRecordsModal();
+    setOpenBatchDetailsModal(false);
+    queryClient.invalidateQueries();
+    handleClosePrompts();
+    router.replace(`/dashboard/${workspaceID}/disbursements`);
   }
 
   const isReadyForApproval =
@@ -220,6 +247,7 @@ const ApproverAction = ({ workspaceID }: { workspaceID: string }) => {
   return (
     <>
       <div className="flex w-full flex-col md:flex-row justify-between items-start gap-4 ">
+        {/* INITIATOR & APPROVER ACTIONS */}
         {(isReadyForApproval || isReadyForReview) && (
           <Checkbox
             className="flex items-start mb-4"
@@ -249,7 +277,7 @@ const ApproverAction = ({ workspaceID }: { workspaceID: string }) => {
               <Button
                 isDisabled={isLoading || !agreed}
                 size={'lg'}
-                onClick={handleSubmitForApproval}
+                onClick={onSubmitOpen}
               >
                 Submit For Approval
               </Button>
@@ -281,6 +309,7 @@ const ApproverAction = ({ workspaceID }: { workspaceID: string }) => {
         </div>
       </div>
 
+      {/* APPROVAL PROMPT */}
       <PromptModal
         confirmText="Confirm"
         isDisabled={isLoading}
@@ -288,7 +317,7 @@ const ApproverAction = ({ workspaceID }: { workspaceID: string }) => {
         isLoading={isLoading}
         isOpen={isOpen}
         title="Approve Bulk Transaction"
-        onClose={handleClosePrompt}
+        onClose={handleClosePrompts}
         onConfirm={handleApproval}
         // onOpen={onOpen}
       >
@@ -307,6 +336,55 @@ const ApproverAction = ({ workspaceID }: { workspaceID: string }) => {
             setApprove((prev) => ({ ...prev, remarks: e.target.value }))
           }
         />
+      </PromptModal>
+
+      {/* REVIEW PROMPT */}
+      <PromptModal
+        backdrop="blur"
+        confirmText="Submit for Approval"
+        isDisabled={isLoading}
+        isDismissable={false}
+        isLoading={isLoading}
+        isOpen={isSubmitOpen}
+        title="Submit Batch for Approval"
+        onClose={handleClosePrompts}
+        onConfirm={handleSubmitForApproval}
+      >
+        <p className="-mt-4 mb-2 text-sm leading-6 text-foreground/70">
+          Are you sure you want to submit the batch{' '}
+          <code className="rounded-md bg-primary/10 p-1 px-2 font-semibold text-primary-700">
+            {`${batch?.batch_name} - (${formatCurrency(batch?.total_amount)})`}
+          </code>{' '}
+          for approval? This batch will be sent to the admin/approver for
+          review.
+        </p>
+        {error?.status && (
+          <Alert
+            classNames={{
+              base: 'items-center',
+            }}
+            color="danger"
+          >
+            {error.message}
+          </Alert>
+        )}
+      </PromptModal>
+
+      <PromptModal
+        hideCloseButton
+        removeActionButtons
+        isDismissable={false}
+        isOpen={isSuccessOpen}
+        onClose={handleSuccessClose}
+        onConfirm={handleSuccessClose}
+      >
+        <div className="flex flex-col items-center text-center p-10">
+          <CheckCircle className="h-24 w-24 text-green-500 mb-4" />
+          <h3 className="text-lg font-semibold mb-2">
+            Batch Submitted Successfully!
+          </h3>
+          <p className="text-sm text-foreground/70">{successMessage}</p>
+        </div>
       </PromptModal>
     </>
   );
