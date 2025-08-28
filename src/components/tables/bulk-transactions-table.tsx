@@ -18,14 +18,12 @@ import { Button } from '@/components/ui/button';
 import { SingleSelectionDropdown } from '@/components/ui/dropdown-button';
 import Loader from '@/components/ui/loader';
 import Search from '@/components/ui/search';
-import SelectField from '@/components/ui/select-field';
 import usePaymentsStore from '@/context/payment-store';
 import { useBulkTransactions, useWorkspaceInit } from '@/hooks/use-query-data';
 import { TRANSACTION_STATUS_COLOR_MAP } from '@/lib/constants';
 import { BULK_TRANSACTIONS_COLUMN } from '@/lib/table-columns';
 import { cn, formatDate } from '@/lib/utils';
-import { Pagination as PaginationType, DateRangeFilter } from '@/types';
-import CardHeader from '../base/card-header';
+import { DateRangeFilter } from '@/types';
 
 // DEFINE FILTERABLE SERVICES
 const SERVICE_FILTERS = [

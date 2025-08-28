@@ -6,13 +6,11 @@ import {
   List as ListBulletIcon,
   BarChart3 as PresentationChartBarIcon,
 } from 'lucide-react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useParams } from 'next/navigation';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 
 import { bulkTransactionsReportToCSV } from '@/app/_actions/file-conversion-actions';
-import { getBulkAnalyticReports } from '@/app/_actions/transaction-actions';
 import ReportDetailsViewer from '@/app/dashboard/components/ReportDetailsViewer';
 import TotalValueStat from '@/app/dashboard/components/total-stats';
 import TotalStatsLoader from '@/app/dashboard/components/total-stats-loader';
@@ -22,7 +20,6 @@ import Tabs from '@/components/elements/tabs';
 import CustomTable from '@/components/tables/table';
 import { Button } from '@/components/ui/button';
 import { DateRangePickerField } from '@/components/ui/date-select-field';
-import Search from '@/components/ui/search';
 import useCustomTabsHook from '@/hooks/use-custom-tabs';
 import { useDebounce } from '@/hooks/use-debounce';
 import { QUERY_KEYS } from '@/lib/constants';
@@ -33,7 +30,6 @@ import {
 import { formatCurrency } from '@/lib/utils';
 import { DateRangeFilter, Pagination as PaginationType } from '@/types';
 import { useDisbursementsReports } from '@/hooks/use-query-data';
-import { set } from 'date-fns';
 
 const SERVICE_TYPES = [
   {

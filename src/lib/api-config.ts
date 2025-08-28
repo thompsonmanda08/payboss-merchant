@@ -14,10 +14,10 @@ apiClient.interceptors.response.use(
     // Network error (no response)
     if (!error.response) {
       return Promise.reject({
+        details: error,
+        request: originalRequest,
         type: 'NoResponse Error',
         message: 'No response from server. Please try again.',
-        request: originalRequest,
-        details: error,
       });
     }
 
@@ -57,10 +57,10 @@ apiClient.interceptors.response.use(
 
     throw {
       ...error,
-      type: 'api',
+      details: data?.errors || {},
+      type: 'API',
       status,
       message: data?.message || errorMap[status] || 'Request failed',
-      details: data?.errors || {},
     };
   },
 );
@@ -74,10 +74,10 @@ externalApiClient.interceptors.response.use(
     // Network error (no response)
     if (!error.response) {
       return Promise.reject({
+        details: error,
+        request: originalRequest,
         type: 'NoResponse Error',
         message: 'No response from server. Please try again.',
-        request: originalRequest,
-        details: error,
       });
     }
 
@@ -117,10 +117,10 @@ externalApiClient.interceptors.response.use(
 
     throw {
       ...error,
-      type: 'api',
+      details: data?.errors || {},
+      type: 'API',
       status,
       message: data?.message || errorMap[status] || 'Request failed',
-      details: data?.errors || {},
     };
   },
 );
@@ -239,13 +239,13 @@ export function handleError(
   url: string,
 ): APIResponse {
   console.error({
-    endpoint: `${method} | ~ ${url}`,
+    details: error,
+    config: error?.response?.config,
+    headers: error?.response?.headers,
     status: error?.response?.status,
     statusText: error?.response?.statusText,
-    headers: error?.response?.headers,
-    config: error?.response?.config,
+    endpoint: `${method} | ~ ${url}`,
     data: error?.response?.data,
-    details: error,
   });
 
   return {

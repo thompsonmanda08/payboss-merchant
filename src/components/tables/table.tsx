@@ -16,7 +16,6 @@ import React, { Key } from 'react';
 import EmptyLogs from '@/components/base/empty-logs';
 import { Button } from '@/components/ui/button';
 import Loader from '@/components/ui/loader';
-import SelectField from '@/components/ui/select-field';
 import usePaymentsStore from '@/context/payment-store';
 import { useDebounce } from '@/hooks/use-debounce';
 import {
@@ -101,7 +100,6 @@ export default function CustomTable({
   isLoading,
   removeWrapper,
   onRowAction = () => {},
-  handlePageChange = () => {},
   emptyCellValue = 'N/A',
   emptyDescriptionText,
   emptyTitleText,
