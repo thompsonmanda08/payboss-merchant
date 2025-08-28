@@ -29,6 +29,7 @@ import { SingleSelectionDropdown } from '../ui/dropdown-button';
 import Search from '../ui/search';
 import { DateRangePickerField } from '@/components/ui/date-select-field';
 import { Pagination as TPagination } from '@/types';
+import Link from 'next/link';
 
 const STATUSES = [
   {
@@ -69,6 +70,13 @@ type CustomTableProps = {
   pagination?: TPagination;
   handlePageChange?: (page: number) => void;
   rowKey?: any;
+  actionHandler?: {
+    enabled: boolean;
+    buttonText: string;
+    IconLeft?: any;
+    onAction?: () => Promise<void>;
+    href?: string;
+  };
   filters?: {
     dateFormat?: 'dd-MMM-yyyy hh:mm:ss a' | 'dd-MM-yyyy' | 'dd/MM/yyyy';
     status?: {
@@ -109,6 +117,8 @@ export default function CustomTable({
   useRowDataAsKey = false,
   rowKey,
   pagination,
+  handlePageChange,
+  actionHandler,
   filters = {
     dateFormat: 'dd-MMM-yyyy hh:mm:ss a',
     status: {
@@ -155,7 +165,7 @@ export default function CustomTable({
     range: '',
   });
 
-  console.log('rows-pagination', pagination);
+  // console.log('rows-pagination', pagination);
 
   // HANDLE DATE RANGE CHANGE
   const handleDateRangeChange = React.useCallback(
@@ -236,14 +246,21 @@ export default function CustomTable({
     }
 
     return filteredRows;
-  }, [rows, filterValue, statusFilter]);
+  }, [rows, debouncedSearchQuery, statusFilter, hasSearchFilter]);
 
+  // For server-side pagination, return all filtered items
+  // Client-side pagination is handled by the server
   const items = React.useMemo(() => {
+    // If using server-side pagination (handlePageChange provided), don't slice here
+    if (handlePageChange && pagination) {
+      return filteredItems; // Server handles pagination
+    }
+    
+    // Client-side pagination fallback
     const start = (page - 1) * rowsPerPage;
     const end = start + rowsPerPage;
-
     return filteredItems.slice(start, end);
-  }, [page, filteredItems, rowsPerPage]);
+  }, [page, filteredItems, rowsPerPage, handlePageChange, pagination]);
 
   const sortedItems = React.useMemo(() => {
     // If no sort descriptor is set, return items as-is (no sorting)
@@ -259,7 +276,7 @@ export default function CustomTable({
 
       return sortDescriptor.direction === 'descending' ? -cmp : cmp;
     });
-  }, [sortDescriptor, items]);
+  }, [sortDescriptor, items, page]);
 
   const renderCell = React.useCallback((row: any, columnKey: Key | string) => {
     const cellValue = row[String(columnKey)];
@@ -358,23 +375,24 @@ export default function CustomTable({
   const onRowsPerPageChange = React.useCallback((e: any) => {
     setRowsPerPage(Number(e.target.value));
     setPage(pagination?.page || 1);
+    handlePageChange?.(pagination?.page || 1);
   }, []);
 
   const onNextPage = React.useCallback(() => {
     const nextPage = page + 1;
     if (nextPage <= (pagination?.total_pages || 1)) {
       setPage(nextPage);
-      handleDateRangeChange(nextPage);
+      handlePageChange?.(nextPage); // MUTATE LOCAL STATE TO TRIGGER REFETCH
     }
-  }, [page, pagination?.total_pages, handleDateRangeChange]);
+  }, [page, pagination?.total_pages, handlePageChange]);
 
   const onPreviousPage = React.useCallback(() => {
     const prevPage = page - 1;
     if (prevPage >= 1) {
       setPage(prevPage);
-      handleDateRangeChange(prevPage);
+      handlePageChange?.(prevPage); // MUTATE LOCAL STATE TO TRIGGER REFETCH
     }
-  }, [page, handleDateRangeChange]);
+  }, [page, handlePageChange]);
 
   const loadingContent = React.useMemo(() => {
     return (
@@ -394,7 +412,7 @@ export default function CustomTable({
           placeholder="Search..."
           value={filterValue}
           onChange={(v) => onSearchChange(v)}
-          className="max-w-lg"
+          className="max-w-lg "
         />
 
         <div className="flex gap-3 items-end justify-end">
@@ -437,7 +455,24 @@ export default function CustomTable({
             />
           )}
 
-          {permissions?.create && <Button color="primary">ACTION</Button>}
+          {(permissions?.create ||
+            permissions?.edit ||
+            permissions?.can_initiate) &&
+            actionHandler?.enabled && (
+              <Button
+                as={
+                  actionHandler && !actionHandler?.onAction ? undefined : Link
+                }
+                href={actionHandler?.href ? actionHandler.href : ''}
+                variant="solid"
+                size="md"
+                color="primary"
+                onPress={actionHandler?.onAction}
+                startContent={actionHandler?.IconLeft}
+              >
+                {actionHandler.buttonText}
+              </Button>
+            )}
         </div>
       </div>
     );
@@ -460,7 +495,7 @@ export default function CustomTable({
         <span className="text-small text-foreground-400">
           Total:{' '}
           {hasSearchFilter ? filteredItems.length : pagination?.total || 0}{' '}
-          Batches
+          Transactions
         </span>
         <Pagination
           isCompact
@@ -469,7 +504,10 @@ export default function CustomTable({
           color="primary"
           page={pagination?.page || page}
           total={pagination?.total_pages || pages || 1}
-          onChange={(page: any) => setPage(page)}
+          onChange={(page: any) => {
+            setPage(page);
+            handlePageChange?.(page);
+          }}
         />
         <div className="hidden justify-end gap-2 sm:flex">
           <Button
@@ -516,25 +554,24 @@ export default function CustomTable({
         aria-label="Example table with custom cells"
         classNames={{
           table: cn(
-            'align-top items-start justify-start',
+            'align-top items-start justify-start max-h-600',
             {
               'min-h-[400px]': isLoading || !rows,
             },
             classNames?.table,
           ),
           wrapper: cn('max-h-[600px] overflow-hidden', classNames?.wrapper),
-          base: cn(
-            'overflow-x-auto overflow-y-auto flex-1 py-5 max-h-[400px]',
-            { 'min-h-max': pages <= 1 },
-          ),
-          tr: 'h-12',
+          base: cn('overflow-x-auto overflow-y-auto flex-1 py-5 ', {
+            'min-h-max': pages <= 1,
+          }),
+          tr: 'min-h-12',
           td: 'py-1',
         }}
         // classNames={}
         // showSelectionCheckboxes
         // selectionMode="multiple"
         // bottomContent={bottomContent}
-        className="max-h-[1080px]"
+        className="max-h-[600px] "
         removeWrapper={removeWrapper}
         selectedKeys={selectedKeys}
         selectionBehavior={selectionBehavior}

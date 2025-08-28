@@ -55,7 +55,7 @@ export default function Search({
       />
       <Input
         className={cn(
-          'w-full max-w-xl pl-10 text-base placeholder:font-normal placeholder:text-slate-400 border-border h-12',
+          'w-full max-w-xl pl-10 text-base placeholder:font-normal placeholder:text-slate-400 border-border',
           base,
           input,
         )}

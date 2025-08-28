@@ -19,6 +19,7 @@ type WalletHistoryTableProps = {
   isLoading?: boolean;
   pagination?: any;
   handlePageChange?: (page: number) => void;
+  handleCreatePrefund?: () => Promise<void>;
   permissions?: any;
   workspaceID: string;
   filters?: DateRangeFilter;
@@ -73,9 +74,9 @@ export default function WalletHistoryTable({
   isLoading,
   pagination,
   handlePageChange,
+  handleCreatePrefund,
   permissions,
   workspaceID,
-  filters,
   updateFilters,
 }: WalletHistoryTableProps) {
   const queryClient = useQueryClient();
@@ -178,6 +179,7 @@ export default function WalletHistoryTable({
       <div className="w-full">
         <CustomTable
           removeWrapper
+          
           columns={WALLET_HISTORY_COLUMNS}
           rows={transactionData.map((row: any) => ({
             ...row,
@@ -255,6 +257,11 @@ export default function WalletHistoryTable({
           emptyTitleText="No Wallet Transactions"
           emptyDescriptionText="You have not made any wallet transactions yet."
           permissions={permissions}
+          actionHandler={{
+            enabled: true,
+            buttonText: 'Create Prefund',
+            onAction: handleCreatePrefund,
+          }}
           filters={{
             dateFormat: 'dd-MMM-yyyy hh:mm:ss a',
             status: {

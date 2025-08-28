@@ -249,7 +249,7 @@ export const TASK_TYPE: { [x: string]: any } = {
     label: 'Credit',
   },
   Deposit: {
-    icon: BanknoteArrowDown,
+    icon: BanknoteArrowUp,
     color: 'green-500',
     label: 'Deposit',
   },

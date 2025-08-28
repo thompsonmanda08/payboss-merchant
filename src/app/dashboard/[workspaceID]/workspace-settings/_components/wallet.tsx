@@ -63,11 +63,13 @@ function Wallet({
   const start_date = formatDate(thirtyDaysAgoDate, 'YYYY-MM-DD');
   const end_date = formatDate(new Date(), 'YYYY-MM-DD');
 
-  const [filters, setFilters] = useState<PaginationType & DateRangeFilter>({
+  const [filters, setFilters] = useState<DateRangeFilter>({
     start_date: start_date,
     end_date: end_date,
+  });
+  const [pagination, setPagination] = useState<PaginationType>({
     page: 1,
-    limit: 10,
+    limit: 6,
   });
 
   const updateFilters = useCallback(
@@ -80,14 +82,16 @@ function Wallet({
   const { data: defaultWalletHistory, isLoading: isLoadingHistory } =
     useWalletPrefundHistory({
       workspaceID,
-      filters,
+      filters: {
+        ...filters,
+        ...pagination,
+      },
     });
 
   const transactionData = defaultWalletHistory?.data?.data || [];
-  const pagination = {
-    page: filters.page,
-    limit: filters.limit,
-    ...defaultWalletHistory?.data?.pagination,
+  const PAGINATION = {
+    ...pagination, // LOCAL STATE
+    ...defaultWalletHistory?.data?.pagination, // SERVER STATE
   };
 
   const { data: workspaceInit } = useWorkspaceInit(workspaceID);
@@ -119,7 +123,6 @@ function Wallet({
   const isDisabled =
     !formData?.amount ||
     formData?.amount < 0 ||
-    !formData?.date_of_deposit ||
     !formData?.bank_rrn ||
     !formData?.url ||
     isLoading ||
@@ -288,7 +291,6 @@ function Wallet({
           className={cn(
             'flex w-full flex-col items-start justify-center gap-8 md:flex-row',
             {
-              'items-center justify-center gap-x-0': hideHistory,
               'rounded-none border-none p-0 shadow-none': removeWrapper,
             },
           )}
@@ -297,9 +299,7 @@ function Wallet({
           {permissions?.can_initiate &&
             workspaceType !== WORKSPACE_TYPES[0]?.ID && (
               <div
-                className={cn('flex w-full max-w-md flex-1 flex-col gap-4', {
-                  'mx-auto': hideHistory,
-                })}
+                className={cn('flex w-full max-w-sm flex-1 flex-col gap-4', {})}
               >
                 <Balance
                   isLandscape
@@ -309,9 +309,6 @@ function Wallet({
                 <div
                   className={cn(
                     'flex w-full flex-col gap-y-4 p-[25px] lg:border lg:border-y-0 lg:border-l-0 lg:border-border',
-                    {
-                      'lg:border-r-0': hideHistory,
-                    },
                   )}
                 >
                   <div className="flex flex-col gap-4" role="pre-fund-wallet">
@@ -340,25 +337,6 @@ function Wallet({
                       onChange={(e) =>
                         updateFormData({ bank_rrn: e.target.value })
                       }
-                    />
-                    <DateSelectField
-                      isRequired
-                      className="max-w-md"
-                      defaultValue={formData?.date_of_deposit}
-                      description={'Date the funds were deposited'}
-                      label={'Date of Deposit'}
-                      labelPlacement={'outside'}
-                      maxValue={today(getLocalTimeZone())}
-                      value={
-                        formData?.date_of_deposit?.split('').length > 9
-                          ? formData?.date_of_deposit
-                          : undefined
-                      }
-                      onChange={(date: any) => {
-                        updateFormData({
-                          date_of_deposit: formatDate(date, 'YYYY-MM-DD'),
-                        });
-                      }}
                     />
 
                     <UploadField
@@ -401,6 +379,30 @@ function Wallet({
             )}
 
           {!hideHistory && (
+            <div className="flex flex-[2] flex-grow flex-col items-stretch w-full gap-8">
+              <CardHeader
+                infoText={
+                  'Transaction history logs for every activity on the wallet'
+                }
+                title="Wallet Transaction History"
+              />
+              <WalletHistoryTable
+                permissions={permissions}
+                transactionData={transactionData}
+                workspaceID={workspaceID}
+                isLoading={isLoadingHistory}
+                pagination={PAGINATION}
+                handlePageChange={(page) =>
+                  setPagination((prev) => ({ ...prev, page }))
+                }
+                filters={filters}
+                updateFilters={updateFilters}
+                handleCreatePrefund={handleWalletPreFund}
+              />
+            </div>
+          )}
+          {/* 
+          {!hideHistory && (
             <div className="flex h-full max-h-[600px] overflow-y-auto no-scrollbar flex-[2] flex-grow flex-col items-stretch w-full gap-8">
               <CardHeader
                 infoText={
@@ -417,9 +419,10 @@ function Wallet({
                 handlePageChange={(page) => updateFilters({ page })}
                 filters={filters}
                 updateFilters={updateFilters}
+                handleCreatePrefund={handleWalletPreFund}
               />
             </div>
-          )}
+          )} */}
         </Card>
       </section>
       <PromptModal
@@ -431,25 +434,49 @@ function Wallet({
         onClose={onClose}
         onConfirm={handleWalletPreFund}
         onOpenChange={onOpenChange}
+        className="max-w-[500px]"
       >
-        <p className="-mt-4 mb-4 text-[15px] leading-7 text-foreground/80">
-          Your wallet will be credited with the amount{' '}
-          <strong>{formatCurrency(formData?.amount)}</strong> of bank reference
+        <p className="mb-4 text-sm leading-6 text-foreground/80">
+          You are creating a prefund request with the amount deposit of{' '}
+          <strong>{formatCurrency(formData?.amount)}</strong> and bank ref.
           number
           <code className="mx-1 mb-2 rounded-md bg-primary/10 p-1 px-2 font-bold text-primary-700">
             {formData?.bank_rrn}
           </code>
-          as soon as your transaction is approved and reviewed.
         </p>
 
-        <Input
-          label="Prefund Name/Label"
-          name="name"
-          placeholder="Enter a prefund name"
-          value={formData?.name}
-          onChange={(e) => updateFormData({ name: e.target.value })}
-        />
+        <div className="flex flex-col gap-4">
+          <Input
+            className="max-w-lg"
+            label="Prefund Name/Label"
+            name="name"
+            placeholder="Enter a prefund name"
+            value={formData?.name}
+            onChange={(e) => updateFormData({ name: e.target.value })}
+          />
+          <DateSelectField
+            isRequired
+            className="max-w-md"
+            defaultValue={formData?.date_of_deposit}
+            description={'Date the funds were deposited'}
+            label={'Date of Deposit'}
+            labelPlacement={'outside'}
+            maxValue={today(getLocalTimeZone())}
+            value={
+              formData?.date_of_deposit?.split('').length > 9
+                ? formData?.date_of_deposit
+                : undefined
+            }
+            onChange={(date: any) => {
+              updateFormData({
+                date_of_deposit: formatDate(date, 'YYYY-MM-DD'),
+              });
+            }}
+          />
+        </div>
       </PromptModal>
+
+      {/* VIEW POP DOCUMENT */}
       <Modal
         removeCallToAction
         cancelText="Close"
