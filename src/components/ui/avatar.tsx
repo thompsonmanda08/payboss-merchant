@@ -43,18 +43,12 @@ function Avatar({
           <div className="flex min-w-[120px] flex-col gap-1 items-start">
             <p
               className={cn(
-                'text-sm whitespace-nowrap text-nowrap font-semibold text-foreground-600',
-                {
-                  'text-white': isProfile,
-                },
+                'text-sm whitespace-nowrap text-nowrap font-semibold ',
               )}
             >{`${firstName} ${lastName}`}</p>
             <p
               className={cn(
-                '-mt-1 ml-0.5 text-sm font-medium text-foreground-400',
-                {
-                  'text-white': isProfile,
-                },
+                '-mt-1 ml-0.5 text-sm font-medium text-foreground-500 dark:text-foreground',
               )}
             >
               {email}

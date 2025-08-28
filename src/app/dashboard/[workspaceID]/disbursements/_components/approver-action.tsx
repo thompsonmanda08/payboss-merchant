@@ -37,7 +37,7 @@ const ApproverAction = ({ workspaceID }: { workspaceID: string }) => {
     closeRecordsModal,
     setOpenBatchDetailsModal,
     selectedBatch: batch,
-    setLoading,
+
     error,
     setError,
   } = usePaymentsStore();
@@ -47,9 +47,9 @@ const ApproverAction = ({ workspaceID }: { workspaceID: string }) => {
   const activeWorkspace = workspaceInit?.data?.activeWorkspace || {};
   const workspaceWalletBalance = activeWorkspace?.balance;
 
-  const [isLoading, setIsLoading] = React.useState(false);
-  const [isApproval, setIsApproval] = React.useState(true);
-  const [approve, setApprove] = React.useState({
+  const [isLoading, setIsLoading] = useState(false);
+  const [isApproval, setIsApproval] = useState(true);
+  const [approve, setApprove] = useState({
     action: 'approve', //approve or reject
     remarks: '',
   });
@@ -168,7 +168,6 @@ const ApproverAction = ({ workspaceID }: { workspaceID: string }) => {
         color: 'danger',
         description: 'Some records are still invalid!',
       });
-      setLoading(false);
 
       return;
     }
@@ -179,7 +178,7 @@ const ApproverAction = ({ workspaceID }: { workspaceID: string }) => {
         color: 'danger',
         description: 'Insufficient funds in the wallet!',
       });
-      setLoading(false);
+      setIsLoading(false);
 
       return;
     }
@@ -194,12 +193,11 @@ const ApproverAction = ({ workspaceID }: { workspaceID: string }) => {
         status: true,
         message: 'You do not have permissions to perform this action',
       });
-      setLoading(false);
 
       return;
     }
 
-    setLoading(true);
+    setIsLoading(true);
     const response = await submitBatchForApproval(batch?.id);
 
     if (!response?.success) {
@@ -208,7 +206,7 @@ const ApproverAction = ({ workspaceID }: { workspaceID: string }) => {
         color: 'danger',
         description: response?.message,
       });
-      setLoading(false);
+      setIsLoading(false);
 
       return;
     }
@@ -235,7 +233,9 @@ const ApproverAction = ({ workspaceID }: { workspaceID: string }) => {
     setOpenBatchDetailsModal(false);
     queryClient.invalidateQueries();
     handleClosePrompts();
-    router.replace(`/dashboard/${workspaceID}/disbursements`);
+    // ROUTE TO THE DISBURSEMENTS PAGE
+    // router.replace(`/dashboard/${workspaceID}/disbursements`, );
+    window.location.href = `/dashboard/${workspaceID}/disbursements`;
   }
 
   const isReadyForApproval =

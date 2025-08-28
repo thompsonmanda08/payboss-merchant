@@ -9,9 +9,9 @@ import usePaymentsStore from '@/context/payment-store';
 import { useWorkspaceInit } from '@/hooks/use-query-data';
 import { formatCurrency } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 
 const PaymentDetails = ({
-  navigateForward,
   navigateBackwards,
   workspaceID,
   protocol,
@@ -22,17 +22,15 @@ const PaymentDetails = ({
   protocol: string;
 }) => {
   const {
-    setLoading,
-    loading,
     updatePaymentFields,
     setError,
     error,
     paymentAction,
     setSelectedBatch,
-    resetPaymentData,
     selectedActionType,
   } = usePaymentsStore();
   const router = useRouter();
+  const [loading, setLoading] = useState(false);
 
   const { data: workspaceInit } = useWorkspaceInit(workspaceID);
   const role = workspaceInit?.data?.workspacePermissions;
@@ -90,7 +88,6 @@ const PaymentDetails = ({
       router.push(
         `/dashboard/${workspaceID}/disbursements/batch/${response?.data?.id}`,
       );
-      setLoading(false);
       return;
     }
 
