@@ -20,7 +20,6 @@ import CustomTable from '@/components/tables/table';
 import { Button } from '@/components/ui/button';
 import { DateRangePickerField } from '@/components/ui/date-select-field';
 import useCustomTabsHook from '@/hooks/use-custom-tabs';
-import { useDebounce } from '@/hooks/use-debounce';
 import { QUERY_KEYS } from '@/lib/constants';
 import { BULK_REPORTS_COLUMNS } from '@/lib/table-columns';
 import { formatCurrency } from '@/lib/utils';
@@ -46,14 +45,9 @@ export default function DisbursementReports({
   workspaceID: string;
 }) {
   const queryClient = useQueryClient();
-
-  const [searchQuery, setSearchQuery] = useState('');
-  const debouncedSearchQuery = useDebounce(searchQuery, 500);
   const [dateRange, setDateRange] = useState<DateRangeFilter>({});
   const [isExpanded, setIsExpanded] = useState(true);
-  // const [openReportsModal, setOpenReportsModal] = useState(false);
-  // const [selectedBatch, setSelectedBatch] = useState(null); // ON ROW SELECTED
-  // let formatter = useDateFormatter({ dateStyle: "long" });
+
   const { setSelectedBatch, setOpenBatchDetailsModal } = usePaymentsStore();
 
   const [service, setService] = useState('direct');
@@ -61,12 +55,6 @@ export default function DisbursementReports({
     page: 1,
     limit: 10,
   });
-
-  // HANDLE FETCH BULK REPORT DATA
-  // const mutation = useMutation({
-  //   mutationKey: [QUERY_KEYS.BULK_REPORTS, workspaceID],
-  //   mutationFn: () => getBulkAnalyticReports(workspaceID, dateRange),
-  // });
 
   const { data: response, isLoading } = useDisbursementsReports({
     workspaceID,
@@ -87,57 +75,14 @@ export default function DisbursementReports({
     ...report?.pagination, // PAGINATION DETAILS FROM SERVER
   };
 
-  // RESOLVE DATA FILTERING
-  const hasSearchFilter = Boolean(debouncedSearchQuery);
-
-  const filteredDirectBatches = React.useMemo(() => {
-    let filteredRows = [...(report?.directBatches || [])];
-
-    if (hasSearchFilter) {
-      filteredRows = filteredRows.filter(
-        (row) =>
-          row?.transactionID
-            ?.toLowerCase()
-            .includes(debouncedSearchQuery?.toLowerCase()) ||
-          row?.name
-            ?.toLowerCase()
-            .includes(debouncedSearchQuery?.toLowerCase()),
-      );
-    }
-
-    return filteredRows;
-  }, [report, debouncedSearchQuery]);
-
-  const filteredVoucherBatches = React.useMemo(() => {
-    let filteredRows = [...(report?.voucherBatches || [])];
-
-    if (hasSearchFilter) {
-      filteredRows = filteredRows.filter(
-        (row) =>
-          row?.transactionID
-            ?.toLowerCase()
-            .includes(debouncedSearchQuery?.toLowerCase()) ||
-          row?.name
-            ?.toLowerCase()
-            .includes(debouncedSearchQuery?.toLowerCase()),
-      );
-    }
-
-    return filteredRows;
-  }, [report, debouncedSearchQuery]);
-
-  // async function getBulkReportData(range: DateRangeFilter) {
-  //   return await mutation.mutateAsync();
-  // }
-
   function handleBatchSelection(ID: string) {
     let batch = null;
 
     if (currentTabIndex === 0)
-      batch = filteredDirectBatches.find((row) => row.ID == ID);
+      batch = directBatches.find((row: any) => row.ID == ID);
 
     if (currentTabIndex === 1)
-      batch = filteredVoucherBatches.find((row) => row.ID == ID);
+      batch = voucherBatches.find((row: any) => row.ID == ID);
 
     setSelectedBatch(batch);
     setOpenBatchDetailsModal(true);
@@ -184,9 +129,9 @@ export default function DisbursementReports({
     <CustomTable
       key={`direct-payments-${workspaceID}`}
       removeWrapper
-      columns={BULK_REPORTS_COLUMNS}
       isLoading={isLoading}
-      rows={filteredDirectBatches}
+      rows={directBatches}
+      columns={BULK_REPORTS_COLUMNS}
       onRowAction={handleBatchSelection}
       pagination={PAGINATION}
       actionHandler={{
@@ -196,13 +141,14 @@ export default function DisbursementReports({
         IconLeft: DownloadCloud,
       }}
       handlePageChange={(page) => setPagination((prev) => ({ ...prev, page }))}
+      searchKeys={['batch_name', 'name', 'transactionID', 'amount', 'status']}
     />,
     <CustomTable
       key={`voucher-payments-${workspaceID}`}
       removeWrapper
       columns={BULK_REPORTS_COLUMNS}
       isLoading={isLoading}
-      rows={filteredVoucherBatches}
+      rows={voucherBatches}
       onRowAction={handleBatchSelection}
       pagination={PAGINATION}
       actionHandler={{
@@ -212,6 +158,7 @@ export default function DisbursementReports({
         IconLeft: DownloadCloud,
       }}
       handlePageChange={(page) => setPagination((prev) => ({ ...prev, page }))}
+      searchKeys={['batch_name', 'name', 'transactionID', 'amount', 'status']}
     />,
   ]);
 
@@ -220,7 +167,7 @@ export default function DisbursementReports({
       <div className="mb-4 flex w-full items-start justify-start">
         <div className="flex items-center gap-4 w-full justify-between">
           <Tabs
-            className={' mr-auto max-w-md'}
+            className={'max-w-sm items-start justify-start'}
             currentTab={currentTabIndex}
             navigateTo={navigateTo}
             tabs={SERVICE_TYPES}
@@ -281,11 +228,11 @@ export default function DisbursementReports({
             }}
             initial={{ height: 0, opacity: 0 }}
           >
-            <Card className={'mt-4 gap-5 shadow-none'}>
+            <Card className={'mt-4 border-none shadow-none w-full'}>
               {Object.keys(report).length > 0 ? (
-                <>
-                  <div className="flex flex-col flex-wrap sm:flex-row md:justify-between">
-                    <div className="flex flex-1 flex-col gap-4">
+                <div className="grid grid-cols-1 gap-4 lg:gap-6">
+                  <div className="flex flex-col sm:flex-row sm:flex-wrap gap-4 lg:gap-6 w-full">
+                    <div className="flex flex-col flex-1 gap-2">
                       <TotalValueStat
                         count={report?.batches?.count || 0}
                         icon={{
@@ -296,18 +243,19 @@ export default function DisbursementReports({
                         value={formatCurrency(report?.batches?.value || 0)}
                       />
                     </div>
-                    <div className="flex flex-1 flex-col gap-4">
+                    <div className="flex flex-col flex-1 gap-2">
                       <TotalValueStat
                         count={report?.direct?.all?.count || 0}
                         icon={{
                           component: <ListBulletIcon className="h-5 w-5" />,
-                          color: 'primary-800',
+                          color: 'primary',
                         }}
                         label={'Total Direct Batches'}
                         value={formatCurrency(report?.direct?.all?.value || 0)}
                       />
                     </div>
-                    <div className="flex flex-1 flex-col gap-4">
+
+                    <div className="flex flex-col flex-1 gap-2">
                       <TotalValueStat
                         count={report?.voucher?.all?.count || 0}
                         icon={{
@@ -320,8 +268,8 @@ export default function DisbursementReports({
                     </div>
                   </div>
 
-                  <div className="flex flex-col flex-wrap sm:flex-row md:justify-evenly">
-                    <div className="flex flex-1 flex-col gap-4">
+                  <div className="flex flex-col sm:flex-row sm:flex-wrap gap-4 lg:gap-6 w-full">
+                    <div className="flex flex-col flex-1 gap-2">
                       <TotalValueStat
                         count={report?.direct?.proccessed?.count || 0}
                         icon={{
@@ -333,6 +281,7 @@ export default function DisbursementReports({
                           report?.direct?.proccessed?.value || 0,
                         )}
                       />
+
                       <TotalValueStat
                         count={report?.voucher?.proccessed?.count || 0}
                         icon={{
@@ -346,7 +295,7 @@ export default function DisbursementReports({
                       />
                     </div>
 
-                    <div className="flex flex-1 flex-col gap-4">
+                    <div className="flex flex-col flex-1 gap-2">
                       <TotalValueStat
                         count={
                           report?.directTransactions?.successful?.count || 0
@@ -360,6 +309,7 @@ export default function DisbursementReports({
                           report?.directTransactions?.successful?.value || 0,
                         )}
                       />
+
                       <TotalValueStat
                         count={report?.directTransactions?.failed?.count || 0}
                         icon={{
@@ -373,7 +323,7 @@ export default function DisbursementReports({
                       />
                     </div>
 
-                    <div className="flex flex-1 flex-col gap-4">
+                    <div className="flex flex-col flex-1 gap-2">
                       <TotalValueStat
                         count={
                           report?.voucherTransactions?.successful?.count || 0
@@ -387,6 +337,7 @@ export default function DisbursementReports({
                           report?.voucherTransactions?.successful?.value || 0,
                         )}
                       />
+
                       <TotalValueStat
                         count={report?.voucherTransactions?.failed?.count || 0}
                         icon={{
@@ -400,7 +351,7 @@ export default function DisbursementReports({
                       />
                     </div>
                   </div>
-                </>
+                </div>
               ) : (
                 <TotalStatsLoader className={'flex-wrap'} length={8} />
               )}
