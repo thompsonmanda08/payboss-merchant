@@ -5,6 +5,7 @@ import {
   ModalBody,
   ModalHeader,
   ModalFooter,
+  Chip,
 } from '@heroui/react';
 import { useState } from 'react';
 
@@ -14,6 +15,8 @@ import usePaymentsStore from '@/context/payment-store';
 import { useBatchDetails } from '@/hooks/use-query-data';
 import CustomTable from '@/components/tables/table';
 import { SINGLE_TRANSACTIONS_VALIDATION_COLUMNS } from '@/lib/table-columns';
+import { TRANSACTION_STATUS_COLOR_MAP } from '@/lib/constants';
+import { cn } from '@/lib/utils';
 
 export default function BatchDetailsModal({
   workspaceID,
@@ -28,7 +31,7 @@ export default function BatchDetailsModal({
 
   const { data: batchResponse, isLoading } = useBatchDetails({
     workspaceID,
-    batchID: selectedBatch?.id || '',
+    batchID: selectedBatch?.id || selectedBatch?.ID || '',
     filters: { ...pagination },
   });
 
@@ -64,13 +67,23 @@ export default function BatchDetailsModal({
                 title={
                   <>
                     Batch Details{' '}
-                    {
-                      batch && (
-                        <span className="capitalize">
-                          - ({batch?.batch_name}){' '}
-                        </span>
-                      ) //ONLY FOR THE CREATE PAYMENTS PAGE
-                    }
+                    {batch && (
+                      <span className="capitalize">
+                        - ({batch?.batch_name || batch?.name}){' '}
+                      </span>
+                    )}
+                    {batch?.status && (
+                      <Chip
+                        className={cn(
+                          'h-max min-h-max  ml-1 cursor-pointer rounded-lg bg-gradient-to-tr px-4 py-1 font-medium capitalize text-white',
+                          TRANSACTION_STATUS_COLOR_MAP[
+                            batch?.status as keyof typeof TRANSACTION_STATUS_COLOR_MAP
+                          ],
+                        )}
+                      >
+                        {batch?.status}{' '}
+                      </Chip>
+                    )}
                   </>
                 }
               />

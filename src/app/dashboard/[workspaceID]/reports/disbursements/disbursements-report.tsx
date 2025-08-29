@@ -1,6 +1,6 @@
 'use client';
 import {
-  Download as ArrowDownTrayIcon,
+  DownloadCloud,
   EyeOff as EyeSlashIcon,
   Filter as FunnelIcon,
   List as ListBulletIcon,
@@ -11,7 +11,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import React, { useCallback, useState } from 'react';
 
 import { bulkTransactionsReportToCSV } from '@/app/_actions/file-conversion-actions';
-import ReportDetailsViewer from '@/app/dashboard/components/ReportDetailsViewer';
 import TotalValueStat from '@/app/dashboard/components/total-stats';
 import TotalStatsLoader from '@/app/dashboard/components/total-stats-loader';
 import CardHeader from '@/components/base/card-header';
@@ -23,13 +22,12 @@ import { DateRangePickerField } from '@/components/ui/date-select-field';
 import useCustomTabsHook from '@/hooks/use-custom-tabs';
 import { useDebounce } from '@/hooks/use-debounce';
 import { QUERY_KEYS } from '@/lib/constants';
-import {
-  BULK_REPORTS_COLUMNS,
-  SINGLE_TRANSACTION_REPORTS_COLUMNS,
-} from '@/lib/table-columns';
+import { BULK_REPORTS_COLUMNS } from '@/lib/table-columns';
 import { formatCurrency } from '@/lib/utils';
 import { DateRangeFilter, Pagination as PaginationType } from '@/types';
 import { useDisbursementsReports } from '@/hooks/use-query-data';
+import BatchDetailsModal from '../../disbursements/_components/batch-details-modal';
+import usePaymentsStore from '@/context/payment-store';
 
 const SERVICE_TYPES = [
   {
@@ -53,9 +51,10 @@ export default function DisbursementReports({
   const debouncedSearchQuery = useDebounce(searchQuery, 500);
   const [dateRange, setDateRange] = useState<DateRangeFilter>({});
   const [isExpanded, setIsExpanded] = useState(true);
-  const [openReportsModal, setOpenReportsModal] = useState(false);
-  const [selectedBatch, setSelectedBatch] = useState(null); // ON ROW SELECTED
+  // const [openReportsModal, setOpenReportsModal] = useState(false);
+  // const [selectedBatch, setSelectedBatch] = useState(null); // ON ROW SELECTED
   // let formatter = useDateFormatter({ dateStyle: "long" });
+  const { setSelectedBatch, setOpenBatchDetailsModal } = usePaymentsStore();
 
   const [service, setService] = useState('direct');
   const [pagination, setPagination] = useState<PaginationType>({
@@ -134,15 +133,14 @@ export default function DisbursementReports({
   function handleBatchSelection(ID: string) {
     let batch = null;
 
-    if (currentTabIndex === 0) {
+    if (currentTabIndex === 0)
       batch = filteredDirectBatches.find((row) => row.ID == ID);
-    }
 
-    if (currentTabIndex === 1) {
+    if (currentTabIndex === 1)
       batch = filteredVoucherBatches.find((row) => row.ID == ID);
-    }
+
     setSelectedBatch(batch);
-    setOpenReportsModal(true);
+    setOpenBatchDetailsModal(true);
   }
 
   function handleFileExportToCSV() {
@@ -191,6 +189,12 @@ export default function DisbursementReports({
       rows={filteredDirectBatches}
       onRowAction={handleBatchSelection}
       pagination={PAGINATION}
+      actionHandler={{
+        enabled: true,
+        buttonText: 'Export',
+        onAction: async () => handleFileExportToCSV(),
+        IconLeft: DownloadCloud,
+      }}
       handlePageChange={(page) => setPagination((prev) => ({ ...prev, page }))}
     />,
     <CustomTable
@@ -201,6 +205,12 @@ export default function DisbursementReports({
       rows={filteredVoucherBatches}
       onRowAction={handleBatchSelection}
       pagination={PAGINATION}
+      actionHandler={{
+        enabled: true,
+        buttonText: 'Export',
+        onAction: async () => handleFileExportToCSV(),
+        IconLeft: DownloadCloud,
+      }}
       handlePageChange={(page) => setPagination((prev) => ({ ...prev, page }))}
     />,
   ]);
@@ -405,30 +415,12 @@ export default function DisbursementReports({
             infoText={'Batch logs and history of the disbursement transactions'}
             title={`Batch History (${dateRange?.range || '--'})`}
           />
-          <div className="flex w-full max-w-md justify-end gap-4">
-            <Button
-              size="md"
-              startContent={<ArrowDownTrayIcon className="h-5 w-5" />}
-              onPress={handleFileExportToCSV}
-            >
-              Export
-            </Button>
-          </div>
         </div>
+        {/* TABLE COMPONENT FROM CUSTOM HOOK */}
         {activeTab}
       </Card>
 
-      {/**************** IF TOP_OVER RENDERING IS REQUIRED *******************/}
-      {openReportsModal && (
-        <ReportDetailsViewer
-          batch={selectedBatch}
-          columns={SINGLE_TRANSACTION_REPORTS_COLUMNS}
-          openReportsModal={openReportsModal}
-          setOpenReportsModal={setOpenReportsModal}
-          setSelectedBatch={setSelectedBatch}
-        />
-      )}
-      {/************************************************************************/}
+      <BatchDetailsModal workspaceID={workspaceID} />
     </>
   );
 }

@@ -255,7 +255,7 @@ export default function CustomTable({
     if (handlePageChange && pagination) {
       return filteredItems; // Server handles pagination
     }
-    
+
     // Client-side pagination fallback
     const start = (page - 1) * rowsPerPage;
     const end = start + rowsPerPage;
@@ -455,24 +455,22 @@ export default function CustomTable({
             />
           )}
 
-          {(permissions?.create ||
-            permissions?.edit ||
-            permissions?.can_initiate) &&
-            actionHandler?.enabled && (
-              <Button
-                as={
-                  actionHandler && !actionHandler?.onAction ? undefined : Link
-                }
-                href={actionHandler?.href ? actionHandler.href : ''}
-                variant="solid"
-                size="md"
-                color="primary"
-                onPress={actionHandler?.onAction}
-                startContent={actionHandler?.IconLeft}
-              >
-                {actionHandler.buttonText}
-              </Button>
-            )}
+          {actionHandler?.enabled && (
+            <Button
+              as={actionHandler && !actionHandler?.onAction ? undefined : Link}
+              href={actionHandler?.href ? actionHandler.href : ''}
+              variant="solid"
+              size="md"
+              color="primary"
+              onPress={actionHandler?.onAction}
+              // startContent={}
+            >
+              {actionHandler?.IconLeft && (
+                <actionHandler.IconLeft className="h-5 w-5 mr-1" />
+              )}
+              {actionHandler.buttonText}
+            </Button>
+          )}
         </div>
       </div>
     );
@@ -565,7 +563,7 @@ export default function CustomTable({
             'min-h-max': pages <= 1,
           }),
           tr: 'min-h-12',
-          td: 'py-1',
+          td: 'py-2',
         }}
         // classNames={}
         // showSelectionCheckboxes
