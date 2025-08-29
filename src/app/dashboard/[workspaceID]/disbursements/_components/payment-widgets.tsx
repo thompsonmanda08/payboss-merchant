@@ -4,8 +4,7 @@ import { useState } from 'react';
 
 import OverlayLoader from '@/components/ui/overlay-loader';
 import usePaymentsStore from '@/context/payment-store';
-
-import SelectPaymentType from './_components/protocol-selection';
+import SelectPaymentType from './protocol-selection';
 
 export default function PaymentWidgets({
   workspaceID,
@@ -25,15 +24,6 @@ export default function PaymentWidgets({
           setCreatePaymentLoading={setCreatePaymentLoading}
         />
       )}
-
-      {/* {openBatchDetailsModal && (
-        <BatchDetailsPage
-          isOpen={openBatchDetailsModal}
-          protocol={'direct'}
-          onClose={onClose}
-        />
-      )} */}
-      {/* {<BatchDetailsModal />} */}
 
       {/************************************************************************/}
     </>
