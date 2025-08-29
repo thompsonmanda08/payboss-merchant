@@ -1,6 +1,9 @@
 'use client';
 
-import { ArrowRight as ArrowRightIcon, Briefcase as BriefcaseIcon } from 'lucide-react';
+import {
+  ArrowRight as ArrowRightIcon,
+  Briefcase as BriefcaseIcon,
+} from 'lucide-react';
 import Link from 'next/link';
 
 import SoftBoxIcon from '@/components/base/soft-box-icon';

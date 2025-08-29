@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 
 import { getRefreshToken } from '@/app/_actions/auth-actions';
 import { getGeneralConfigs } from '@/app/_actions/config-actions';

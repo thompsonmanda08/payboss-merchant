@@ -16,7 +16,6 @@ import {
   updateSystemUserData,
 } from '@/app/_actions/user-actions';
 import { changeUserRoleInWorkspace } from '@/app/_actions/workspace-actions';
-import StatusMessage from '@/components/base/status-message';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input-field';
 import SelectField from '@/components/ui/select-field';

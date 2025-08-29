@@ -1,8 +1,6 @@
 'use client';
 import {
   Plus,
-  EyeOff,
-  Wrench,
   Monitor,
   Trash2,
   Settings2Icon,
@@ -25,7 +23,6 @@ import {
   activateWorkspaceTerminals,
   deactivateWorkspaceTerminals,
 } from '@/app/_actions/workspace-actions';
-import CardHeader from '@/components/base/card-header';
 import Card from '@/components/base/custom-card';
 import PromptModal from '@/components/modals/prompt-modal';
 import TerminalsTable from '@/components/tables/terminal-tables';

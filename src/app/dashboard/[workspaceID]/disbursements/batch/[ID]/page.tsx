@@ -1,5 +1,4 @@
 import { getBatchDetails } from '@/app/_actions/transaction-actions';
-import CardHeader from '@/components/base/card-header';
 import Card from '@/components/base/custom-card';
 import ActionableEmptyState from '@/components/elements/empty-state-with-action';
 import { PageProps, Pagination } from '@/types';

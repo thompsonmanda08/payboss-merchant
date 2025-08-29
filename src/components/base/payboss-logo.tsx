@@ -29,7 +29,7 @@ function Logo({
 
   useEffect(() => {
     if (src) return; // Use custom src if provided
-    
+
     if (isWhite) {
       setLogoUrl(payBossLogoWhite);
     } else if (isBlack) {
@@ -44,7 +44,7 @@ function Logo({
     <Link
       className={cn(
         'aspect-auto max-h-[50px] min-h-12 min-w-fit',
-        classNames?.wrapper
+        classNames?.wrapper,
       )}
       href={href}
     >
@@ -53,7 +53,7 @@ function Logo({
         alt="PayBoss Logo"
         className={cn(
           'object-contain transition-all duration-300 ease-in-out',
-          className
+          className,
         )}
         height={48}
         src={src || logoUrl}

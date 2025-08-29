@@ -122,7 +122,7 @@ function LoginForm() {
               updateLoginDetails({ password: e.target.value });
             }}
             classNames={{
-              input: 'pr-12'
+              input: 'pr-12',
             }}
           />
           {loginDetails?.password?.length > 0 && (

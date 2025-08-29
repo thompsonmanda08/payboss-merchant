@@ -1,5 +1,8 @@
 'use client';
-import { ArrowRight as ArrowRightIcon, BadgeCheck as CheckBadgeIcon } from 'lucide-react';
+import {
+  ArrowRight as ArrowRightIcon,
+  BadgeCheck as CheckBadgeIcon,
+} from 'lucide-react';
 import { addToast } from '@heroui/react';
 import { useDisclosure } from '@heroui/react';
 import { useQueryClient } from '@tanstack/react-query';

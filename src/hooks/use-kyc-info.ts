@@ -2,7 +2,6 @@
 
 import { useQuery } from '@tanstack/react-query';
 
-import { getBusinessDocumentRefs } from '@/app/_actions/auth-actions';
 import { getAllKYCData } from '@/app/_actions/merchant-actions';
 
 const useKYCInfo = () => {

@@ -1,7 +1,5 @@
 import {
-  LogOut as ArrowLeftEndOnRectangleIcon,
   ArrowRightCircle as ArrowRightCircleIcon,
-  LogIn as ArrowRightStartOnRectangleIcon,
   BanknoteArrowDown,
   BanknoteArrowUp,
   Layers as CircleStackIcon,

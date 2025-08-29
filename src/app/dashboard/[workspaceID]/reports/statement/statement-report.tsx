@@ -1,11 +1,10 @@
 'use client';
 import {
-  Download as ArrowDownTrayIcon,
   FileDownIcon,
   Filter as FunnelIcon,
 } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 
 import { walletStatementReportToCSV } from '@/app/_actions/file-conversion-actions';
 import { WalletTransactionHistory } from '@/app/dashboard/[workspaceID]/workspace-settings/_components/wallet';
