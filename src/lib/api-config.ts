@@ -9,24 +9,12 @@ import { apiClient, externalApiClient } from './utils';
 apiClient.interceptors.response.use(
   (response: any) => response,
   async (error: Error | any) => {
-    const originalRequest = error.config;
-
-    // Network error (no response)
-    if (!error.response) {
-      return Promise.reject({
-        details: error,
-        request: originalRequest,
-        type: 'NoResponse Error',
-        message: 'No response from server. Please try again.',
-      });
-    }
-
     // Timeout error
-    if (error.code === 'ECONNABORTED') {
+    if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
       throw {
         ...error,
         type: 'Timeout Error',
-        message: 'Request timed out! Please try again.',
+        message: 'Request timed out! Please try again',
       };
     }
 
@@ -38,8 +26,18 @@ apiClient.interceptors.response.use(
       error.code == 'ENOTFOUND'
     ) {
       return Promise.reject({
+        ...error,
         type: 'Network Error',
         message: 'Please check your internet connection.',
+      });
+    }
+
+    // (no response)
+    if (!error.response) {
+      return Promise.reject({
+        ...error,
+        type: 'No Response Error',
+        message: 'No response from server.',
       });
     }
 
@@ -69,14 +67,12 @@ apiClient.interceptors.response.use(
 externalApiClient.interceptors.response.use(
   (response: any) => response,
   async (error: Error | any) => {
-    const originalRequest = error.config;
-
     // Timeout error
-    if (error.code === 'ECONNABORTED') {
+    if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
       throw {
         ...error,
         type: 'Timeout Error',
-        message: 'Request timed out! Please try again.',
+        message: 'Request timed out! Please try again',
       };
     }
 
@@ -88,6 +84,7 @@ externalApiClient.interceptors.response.use(
       error.code == 'ENOTFOUND'
     ) {
       return Promise.reject({
+        ...error,
         type: 'Network Error',
         message: 'Please check your internet connection.',
       });
@@ -96,9 +93,8 @@ externalApiClient.interceptors.response.use(
     // (no response)
     if (!error.response) {
       return Promise.reject({
-        details: error,
-        request: originalRequest,
-        type: 'NoResponse Error',
+        ...error,
+        type: 'No Response Error',
         message: 'No response from server.',
       });
     }
@@ -239,25 +235,27 @@ export function handleError(
   url: string,
 ): APIResponse {
   console.error({
-    details: error,
-    config: error?.response?.config,
-    headers: error?.response?.headers,
-    status: error?.response?.status,
-    statusText: error?.response?.statusText,
+    // details: error,
+    config: error?.config,
+    status: error?.response?.status || 500,
     endpoint: `${method} | ~ ${url}`,
-    data: error?.response?.data,
+    apiRoute: `${error?.request?.baseURL}/${error?.request?.url}`,
+    code: error?.code,
+    type: error?.type,
+    message: error?.message,
+    data: error?.response?.data || null,
   });
 
   return {
     success: false,
     message:
-      error?.response?.data?.error ||
-      error?.response?.data?.message ||
-      error?.response?.config?.data?.error ||
+      error?.response?.data?.error || // SERVER API ERROR
+      error?.response?.data?.message || // CLIENT API ERROR
       error?.message ||
       'No Server Response',
     data: null,
     status: error?.response?.status || 500,
-    statusText: error?.response?.statusText || 'INTERNAL SERVER ERROR',
+    statusText:
+      error?.response?.statusText || error?.code || 'INTERNAL SERVER ERROR',
   };
 }
