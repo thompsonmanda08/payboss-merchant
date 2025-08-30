@@ -120,7 +120,7 @@ export default function MobileMoneyForm({ checkoutData }: any) {
     if (response?.success) {
       addToast({
         title: 'Mobile Payment',
-        description: `Pin prompt sent to${formData?.phoneNumber}`,
+        description: `Pin prompt sent to ${formData?.phoneNumber}`,
         color: 'success',
       });
       setPaymentRefID(response?.data?.transactionID);
@@ -196,26 +196,6 @@ export default function MobileMoneyForm({ checkoutData }: any) {
             </small>
           </div>
         </div>
-
-        {/* <div>
-          <label
-            className="block text-sm font-medium leading-6 text-foreground/80"
-            htmlFor="narration"
-          >
-            Payment Description
-          </label>
-          <div className="">
-            <textarea
-              required
-              className="block w-full rounded-md border-0 py-1.5 p-2 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-primary/80 sm:text-sm sm:leading-6"
-              onChange={handleChange}
-              value={formData?.narration}
-              id="narration"
-              name="narration"
-              rows={2}
-            />
-          </div>
-        </div> */}
 
         <Button
           className={'w-full'}

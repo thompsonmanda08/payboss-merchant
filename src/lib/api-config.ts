@@ -5,121 +5,68 @@ import { APIResponse } from '@/types';
 
 import { apiClient, externalApiClient } from './utils';
 
-// Add response interceptor for error handling
-apiClient.interceptors.response.use(
-  (response: any) => response,
-  async (error: Error | any) => {
-    // Timeout error
-    if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
-      throw {
-        ...error,
-        type: 'Timeout Error',
-        message: 'Request timed out! Please try again',
-      };
-    }
-
-    //network error
-
-    if (
-      error.code == 'ECONNREFUSED' ||
-      error.code == 'ECONNRESET' ||
-      error.code == 'ENOTFOUND'
-    ) {
-      return Promise.reject({
-        ...error,
-        type: 'Network Error',
-        message: 'Please check your internet connection.',
-      });
-    }
-
-    // (no response)
-    if (!error.response) {
-      return Promise.reject({
-        ...error,
-        type: 'No Response Error',
-        message: 'No response from server.',
-      });
-    }
-
-    const { status, data } = error.response;
-
-    // Handle specific error codes
-    const errorMap: { [x: string]: string } = {
-      400: 'Bad request',
-      403: 'Forbidden',
-      404: 'Resource not found',
-      500: 'Internal server error',
-      502: 'Bad gateway',
-      503: 'Service unavailable',
-    };
-
+// Reusable error handler following DRY principle
+const createErrorHandler = () => async (error: Error | any) => {
+  // Timeout error
+  if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
     throw {
       ...error,
-      details: data?.errors || {},
-      type: 'API',
-      status,
-      message: data?.message || errorMap[status] || 'Request failed',
+      type: 'Timeout Error',
+      message: 'Request timed out! Please try again',
     };
-  },
-);
+  }
 
-// EXTERNAL API CLIENT
-externalApiClient.interceptors.response.use(
-  (response: any) => response,
-  async (error: Error | any) => {
-    // Timeout error
-    if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
-      throw {
-        ...error,
-        type: 'Timeout Error',
-        message: 'Request timed out! Please try again',
-      };
-    }
-
-    //network error
-
-    if (
-      error.code == 'ECONNREFUSED' ||
-      error.code == 'ECONNRESET' ||
-      error.code == 'ENOTFOUND'
-    ) {
-      return Promise.reject({
-        ...error,
-        type: 'Network Error',
-        message: 'Please check your internet connection.',
-      });
-    }
-
-    // (no response)
-    if (!error.response) {
-      return Promise.reject({
-        ...error,
-        type: 'No Response Error',
-        message: 'No response from server.',
-      });
-    }
-
-    const { status, data } = error.response;
-
-    // Handle specific error codes
-    const errorMap: { [x: string]: string } = {
-      400: 'Bad request',
-      403: 'Forbidden',
-      404: 'Resource not found',
-      500: 'Internal server error',
-      502: 'Bad gateway',
-      503: 'Service unavailable',
-    };
-
-    throw {
+  // Network error
+  if (
+    error.code === 'ECONNREFUSED' ||
+    error.code === 'ECONNRESET' ||
+    error.code === 'ENOTFOUND'
+  ) {
+    return Promise.reject({
       ...error,
-      details: data?.errors || {},
-      type: 'API',
-      status,
-      message: data?.message || errorMap[status] || 'Request failed',
-    };
-  },
-);
+      type: 'Network Error',
+      message: 'Please check your internet connection.',
+    });
+  }
+
+  // No response error
+  if (!error.response) {
+    return Promise.reject({
+      ...error,
+      type: 'No Response Error',
+      message: 'No response from server.',
+    });
+  }
+
+  const { status, data } = error.response;
+
+  // Handle specific error codes
+  const errorMap: { [x: string]: string } = {
+    400: 'Bad request',
+    403: 'Forbidden',
+    404: 'Resource not found',
+    500: 'Internal server error',
+    502: 'Bad gateway',
+    503: 'Service unavailable',
+  };
+
+  return Promise.reject({
+    ...error,
+    // details: data?.errors || {},
+    type: 'API',
+    status,
+    message:
+      data?.message || data?.error || errorMap[status] || 'Request failed',
+  });
+};
+
+// Shared response and error handlers
+const responseHandler = (response: any) => response;
+const errorHandler = createErrorHandler();
+
+// Apply the same interceptors to both API clients
+apiClient.interceptors.response.use(responseHandler, errorHandler);
+externalApiClient.interceptors.response.use(responseHandler, errorHandler);
 
 export type RequestType = AxiosRequestConfig & {
   contentType?: AxiosRequestHeaders['Content-Type'];

@@ -34,7 +34,7 @@ export default function Checkout({ checkoutData }: { checkoutData: any }) {
   return (
     <div className="container px-0 sm:px-4 md:px-8 lg:px-12 max-w-5xl">
       <div className="flex flex-col lg:flex-row gap-6 w-full">
-        <Card className="border-0 border-primary-50/50 w-full lg:max-w-lg p-4 overflow-hidden">
+        <Card className="shadow-none border-1 border-border w-full lg:max-w-lg p-4 overflow-hidden">
           <CardHeader className="flex-col items-start">
             <h4 className="text-large font-bold">Payment Method</h4>
             <small className="text-default-500 text-xs">
@@ -86,7 +86,7 @@ export default function Checkout({ checkoutData }: { checkoutData: any }) {
           </CardBody>
         </Card>
 
-        <Card className="border-0 border-primary-50/50 overflow-hidden p-4 w-full lg:max-w-md max-h-fit">
+        <Card className="shadow-none border-1 border-border overflow-hidden p-4 w-full lg:max-w-md max-h-fit">
           <CardHeader className="flex-col items-start">
             <h4 className="text-large font-bold">Payment Summary</h4>
             <small className="text-default-500 text-xs">
@@ -156,20 +156,17 @@ export default function Checkout({ checkoutData }: { checkoutData: any }) {
                 </TableRow>
               </TableBody>
             </Table>
-
-            <div className="bg-primary/5 rounded-lg p-4 space-y-3">
-              <h3 className="font-medium ">Payment Methods</h3>
-              <div className="flex items-center space-x-2 text-sm text-foreground/80">
-                <DevicePhoneMobileIcon className="h-4 w-4 text-foreground/60" />
-                <span>Mobile Money (MTN, Airtel)</span>
-              </div>
-              <div className="flex items-center space-x-2 text-sm text-foreground/80">
-                <CreditCardIcon className="h-4 w-4 text-foreground/60" />
-                <span>Visa, Mastercard, American Express</span>
-              </div>
-            </div>
           </CardBody>
           <CardFooter className="flex flex-col items-start space-y-4 bg-primary/5 p-6 rounded-lg">
+            <div className="flex items-center space-x-2 text-sm text-foreground/80">
+              <DevicePhoneMobileIcon className="h-4 w-4 text-primary" />
+              <span>Mobile Money (MTN, Airtel & Zamtel)</span>
+            </div>
+            <div className="flex items-center space-x-2 text-sm text-foreground/80">
+              <CreditCardIcon className="h-4 w-4 text-primary" />
+              <span>Visa, Mastercard, American Express</span>
+            </div>
+
             <div className="flex items-center text-sm text-foreground/80">
               <CheckBadgeIcon className="h-4 w-4 mr-2 text-emerald-600" />
               <span>Secure payment processing</span>
