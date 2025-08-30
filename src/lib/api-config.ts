@@ -71,16 +71,6 @@ externalApiClient.interceptors.response.use(
   async (error: Error | any) => {
     const originalRequest = error.config;
 
-    // Network error (no response)
-    if (!error.response) {
-      return Promise.reject({
-        details: error,
-        request: originalRequest,
-        type: 'NoResponse Error',
-        message: 'No response from server. Please try again.',
-      });
-    }
-
     // Timeout error
     if (error.code === 'ECONNABORTED') {
       throw {
@@ -100,6 +90,16 @@ externalApiClient.interceptors.response.use(
       return Promise.reject({
         type: 'Network Error',
         message: 'Please check your internet connection.',
+      });
+    }
+
+    // (no response)
+    if (!error.response) {
+      return Promise.reject({
+        details: error,
+        request: originalRequest,
+        type: 'NoResponse Error',
+        message: 'No response from server.',
       });
     }
 

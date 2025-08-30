@@ -35,8 +35,11 @@ const RecentTransactions = ({
 
   const thirtyDaysAgoDate = new Date();
   thirtyDaysAgoDate.setDate(thirtyDaysAgoDate.getDate() - 30);
+  const tomorrowDate = new Date();
+  tomorrowDate.setDate(tomorrowDate.getDate() + 1);
+
   const start_date = formatDate(thirtyDaysAgoDate, 'YYYY-MM-DD');
-  const end_date = formatDate(new Date(), 'YYYY-MM-DD');
+  const end_date = formatDate(tomorrowDate, 'YYYY-MM-DD');
 
   const filters: DateRangeFilter = {
     start_date, // YYYY-MM-DD

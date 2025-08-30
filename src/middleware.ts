@@ -71,7 +71,14 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(url);
     }
 
-    if (workspaceIDs && ![...workspaceIDs].includes(workspaceID)) {
+    console.log('WORKSPACE-ID', workspaceIDs);
+
+    // Redirect if user has no workspaces OR doesn't belong to the requested workspace
+    if (
+      !workspaceIDs ||
+      workspaceIDs?.length === 0 ||
+      !workspaceIDs.includes(workspaceID)
+    ) {
       url.pathname = '/workspaces';
 
       return NextResponse.redirect(url);

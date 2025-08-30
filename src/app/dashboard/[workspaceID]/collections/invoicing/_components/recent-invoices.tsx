@@ -26,10 +26,12 @@ export default function RecentInvoices({
   const [pagination, setPagination] = useState({ page: 1, limit: 10 });
 
   const thirtyDaysAgoDate = new Date();
-
   thirtyDaysAgoDate.setDate(thirtyDaysAgoDate.getDate() - 30);
+  const tomorrowDate = new Date();
+  tomorrowDate.setDate(tomorrowDate.getDate() + 1);
+
   const start_date = formatDate(thirtyDaysAgoDate, 'YYYY-MM-DD');
-  const end_date = formatDate(new Date(), 'YYYY-MM-DD');
+  const end_date = formatDate(tomorrowDate, 'YYYY-MM-DD');
 
   const { data: invoices, isLoading } = useRecentInvoices({
     workspaceID,
