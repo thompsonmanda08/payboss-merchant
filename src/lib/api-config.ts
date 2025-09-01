@@ -182,7 +182,7 @@ export function handleError(
   url: string,
 ): APIResponse {
   console.error({
-    // details: error,
+    error,
     config: error?.config,
     status: error?.response?.status || 500,
     endpoint: `${method} | ~ ${url}`,
