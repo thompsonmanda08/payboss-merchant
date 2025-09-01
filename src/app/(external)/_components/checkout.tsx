@@ -114,6 +114,7 @@ export default function Checkout({ checkoutData }: { checkoutData: any }) {
                   <TableRow key="merchant-logo">
                     <TableCell className="text-right font-bold" colSpan={2}>
                       <Logo
+                        href="#"
                         className={'ml-auto -mr-3'}
                         src={checkoutData?.logo}
                       />

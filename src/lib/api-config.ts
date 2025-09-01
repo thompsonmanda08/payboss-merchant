@@ -186,7 +186,7 @@ export function handleError(
     config: error?.config,
     status: error?.response?.status || 500,
     endpoint: `${method} | ~ ${url}`,
-    apiRoute: `${error?.request?.baseURL}/${error?.request?.url}`,
+    apiRoute: `${error?.config?.baseURL || error?.request?.baseURL}/${error?.config?.url || error?.request?.url}`,
     code: error?.code,
     type: error?.type,
     message: error?.message,

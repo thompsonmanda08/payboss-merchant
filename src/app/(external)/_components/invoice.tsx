@@ -110,6 +110,7 @@ export default function Invoice({
             <div className="text-gray-700">
               <div className="uppercase text-sm max-w-[100px] font-bold h-16 ">
                 <Logo
+                  href="#"
                   className={'object-contain w-full h-full'}
                   src={invoice?.from?.logo || '/images/payboss-logo-light.png'}
                 />
@@ -126,7 +127,7 @@ export default function Invoice({
             <Button
               size="sm"
               startContent={<PrinterIcon className="h-5 w-5" />}
-              variant="faded"
+              variant="flat"
               onPress={handlePrint}
             >
               Print
