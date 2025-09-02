@@ -1,19 +1,16 @@
 'use client';
 import {
-  ArrowDownTrayIcon,
-  EyeSlashIcon,
-  FunnelIcon,
-  ListBulletIcon,
-  PresentationChartBarIcon,
-} from '@heroicons/react/24/outline';
-import { useMutation } from '@tanstack/react-query';
+  DownloadCloud,
+  EyeOff as EyeSlashIcon,
+  Filter as FunnelIcon,
+  List as ListBulletIcon,
+  BarChart3 as PresentationChartBarIcon,
+} from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useParams } from 'next/navigation';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 
 import { bulkTransactionsReportToCSV } from '@/app/_actions/file-conversion-actions';
-import { getBulkAnalyticReports } from '@/app/_actions/transaction-actions';
-import ReportDetailsViewer from '@/app/dashboard/components/ReportDetailsViewer';
 import TotalValueStat from '@/app/dashboard/components/total-stats';
 import TotalStatsLoader from '@/app/dashboard/components/total-stats-loader';
 import CardHeader from '@/components/base/card-header';
@@ -22,16 +19,14 @@ import Tabs from '@/components/elements/tabs';
 import CustomTable from '@/components/tables/table';
 import { Button } from '@/components/ui/button';
 import { DateRangePickerField } from '@/components/ui/date-select-field';
-import Search from '@/components/ui/search';
 import useCustomTabsHook from '@/hooks/use-custom-tabs';
-import { useDebounce } from '@/hooks/use-debounce';
 import { QUERY_KEYS } from '@/lib/constants';
-import {
-  BULK_REPORTS_COLUMNS,
-  SINGLE_TRANSACTION_REPORTS_COLUMNS,
-} from '@/lib/table-columns';
+import { BULK_REPORTS_COLUMNS } from '@/lib/table-columns';
 import { formatCurrency } from '@/lib/utils';
-import { DateRangeFilter } from '@/types';
+import { DateRangeFilter, Pagination as PaginationType } from '@/types';
+import { useDisbursementsReports } from '@/hooks/use-query-data';
+import BatchDetailsModal from '../../disbursements/_components/batch-details-modal';
+import usePaymentsStore from '@/context/payment-store';
 
 const SERVICE_TYPES = [
   {
@@ -44,102 +39,53 @@ const SERVICE_TYPES = [
   },
 ];
 
-export default function DisbursementReports({}) {
-  const params = useParams();
-  const workspaceID = String(params.workspaceID);
-
-  const [searchQuery, setSearchQuery] = useState('');
-  const debouncedSearchQuery = useDebounce(searchQuery, 500);
+export default function DisbursementReports({
+  workspaceID,
+}: {
+  workspaceID: string;
+}) {
+  const queryClient = useQueryClient();
   const [dateRange, setDateRange] = useState<DateRangeFilter>({});
   const [isExpanded, setIsExpanded] = useState(true);
-  const [openReportsModal, setOpenReportsModal] = useState(false);
-  const [selectedBatch, setSelectedBatch] = useState(null); // ON ROW SELECTED
-  // let formatter = useDateFormatter({ dateStyle: "long" });
 
-  // HANDLE FETCH BULK REPORT DATA
-  const mutation = useMutation({
-    mutationKey: [QUERY_KEYS.BULK_REPORTS, workspaceID],
-    mutationFn: () => getBulkAnalyticReports(workspaceID, dateRange),
+  const { setSelectedBatch, setOpenBatchDetailsModal } = usePaymentsStore();
+
+  const [service, setService] = useState('direct');
+  const [pagination, setPagination] = useState<PaginationType>({
+    page: 1,
+    limit: 10,
   });
 
-  const report = mutation?.data?.data || [];
+  const { data: response, isLoading } = useDisbursementsReports({
+    workspaceID,
+    service: 'direct',
+    filters: {
+      start_date: dateRange?.start_date,
+      end_date: dateRange?.end_date,
+      ...pagination,
+    },
+  });
+
+  const report = response?.data || [];
   const directBatches = report?.directBatches || [];
   const voucherBatches = report?.voucherBatches || [];
 
-  // RESOLVE DATA FILTERING
-  const hasSearchFilter = Boolean(debouncedSearchQuery);
-
-  const filteredDirectBatches = React.useMemo(() => {
-    let filteredRows = [...(report?.directBatches || [])];
-
-    if (hasSearchFilter) {
-      filteredRows = filteredRows.filter(
-        (row) =>
-          row?.transactionID
-            ?.toLowerCase()
-            .includes(debouncedSearchQuery?.toLowerCase()) ||
-          row?.name
-            ?.toLowerCase()
-            .includes(debouncedSearchQuery?.toLowerCase()),
-      );
-    }
-
-    return filteredRows;
-  }, [report, debouncedSearchQuery]);
-
-  const filteredVoucherBatches = React.useMemo(() => {
-    let filteredRows = [...(report?.voucherBatches || [])];
-
-    if (hasSearchFilter) {
-      filteredRows = filteredRows.filter(
-        (row) =>
-          row?.transactionID
-            ?.toLowerCase()
-            .includes(debouncedSearchQuery?.toLowerCase()) ||
-          row?.name
-            ?.toLowerCase()
-            .includes(debouncedSearchQuery?.toLowerCase()),
-      );
-    }
-
-    return filteredRows;
-  }, [report, debouncedSearchQuery]);
-
-  const { activeTab, currentTabIndex, navigateTo } = useCustomTabsHook([
-    <CustomTable
-      key={`direct-payments-${workspaceID}`}
-      removeWrapper
-      columns={BULK_REPORTS_COLUMNS}
-      isLoading={mutation.isPending}
-      rows={filteredDirectBatches}
-      onRowAction={handleBatchSelection}
-    />,
-    <CustomTable
-      key={`voucher-payments-${workspaceID}`}
-      removeWrapper
-      columns={BULK_REPORTS_COLUMNS}
-      isLoading={mutation.isPending}
-      rows={filteredVoucherBatches}
-      onRowAction={handleBatchSelection}
-    />,
-  ]);
-
-  async function getBulkReportData(range: DateRangeFilter) {
-    return await mutation.mutateAsync();
-  }
+  const PAGINATION = {
+    ...pagination, // USER SET CONFIGS FOR PAGINATION {page and limit}
+    ...report?.pagination, // PAGINATION DETAILS FROM SERVER
+  };
 
   function handleBatchSelection(ID: string) {
     let batch = null;
 
-    if (currentTabIndex === 0) {
-      batch = filteredDirectBatches.find((row) => row.ID == ID);
-    }
+    if (currentTabIndex === 0)
+      batch = directBatches.find((row: any) => row.ID == ID);
 
-    if (currentTabIndex === 1) {
-      batch = filteredVoucherBatches.find((row) => row.ID == ID);
-    }
+    if (currentTabIndex === 1)
+      batch = voucherBatches.find((row: any) => row.ID == ID);
+
     setSelectedBatch(batch);
-    setOpenReportsModal(true);
+    setOpenBatchDetailsModal(true);
   }
 
   function handleFileExportToCSV() {
@@ -161,30 +107,87 @@ export default function DisbursementReports({}) {
     }
   }
 
-  useEffect(() => {
-    if (!mutation.data && dateRange?.start_date && dateRange?.end_date) {
-      getBulkReportData(dateRange);
-    }
-  }, [dateRange]);
+  const triggerRefetch = useCallback(async () => {
+    const filters = {
+      start_date: dateRange?.start_date,
+      end_date: dateRange?.end_date,
+      ...pagination,
+    };
+
+    const queryKey = [
+      QUERY_KEYS.DISBURSEMENTS_REPORTS,
+      service,
+      filters,
+      workspaceID,
+    ];
+
+    queryClient.invalidateQueries({ queryKey });
+    queryClient.refetchQueries({ queryKey });
+  }, [queryClient, service, dateRange, pagination, workspaceID]);
+
+  const { activeTab, currentTabIndex, navigateTo } = useCustomTabsHook([
+    <CustomTable
+      key={`direct-payments-${workspaceID}`}
+      removeWrapper
+      isLoading={isLoading}
+      rows={directBatches}
+      columns={BULK_REPORTS_COLUMNS}
+      onRowAction={handleBatchSelection}
+      pagination={PAGINATION}
+      actionHandler={{
+        enabled: true,
+        buttonText: 'Export',
+        onAction: async () => handleFileExportToCSV(),
+        IconLeft: DownloadCloud,
+      }}
+      handlePageChange={(page) => setPagination((prev) => ({ ...prev, page }))}
+      searchKeys={['batch_name', 'name', 'transactionID', 'amount', 'status']}
+    />,
+    <CustomTable
+      key={`voucher-payments-${workspaceID}`}
+      removeWrapper
+      columns={BULK_REPORTS_COLUMNS}
+      isLoading={isLoading}
+      rows={voucherBatches}
+      onRowAction={handleBatchSelection}
+      pagination={PAGINATION}
+      actionHandler={{
+        enabled: true,
+        buttonText: 'Export',
+        onAction: async () => handleFileExportToCSV(),
+        IconLeft: DownloadCloud,
+      }}
+      handlePageChange={(page) => setPagination((prev) => ({ ...prev, page }))}
+      searchKeys={['batch_name', 'name', 'transactionID', 'amount', 'status']}
+    />,
+  ]);
 
   return (
     <>
-      <div className="mb-4 flex w-full items-start justify-start pb-2">
-        <div className="flex items-center gap-2">
-          <DateRangePickerField
-            autoFocus
-            dateRange={dateRange}
-            description={'Dates to generate transactional reports'}
-            label={'Reports Date Range'}
-            setDateRange={setDateRange}
-            visibleMonths={2}
-          />{' '}
-          <Button
-            endContent={<FunnelIcon className="h-5 w-5" />}
-            onPress={() => getBulkReportData(dateRange)}
-          >
-            Apply
-          </Button>
+      <div className="mb-4 flex w-full items-start justify-start">
+        <div className="flex items-center gap-4 w-full justify-between">
+          <Tabs
+            className={'max-w-sm items-start justify-start'}
+            currentTab={currentTabIndex}
+            navigateTo={navigateTo}
+            tabs={SERVICE_TYPES}
+          />
+          <div className="flex items-center gap-2">
+            <DateRangePickerField
+              autoFocus
+              dateRange={dateRange}
+              description={'Dates to generate transactional reports'}
+              label={'Reports Date Range'}
+              setDateRange={setDateRange}
+              visibleMonths={2}
+            />{' '}
+            <Button
+              endContent={<FunnelIcon className="h-5 w-5" />}
+              onPress={triggerRefetch}
+            >
+              Apply
+            </Button>
+          </div>
         </div>
       </div>
       {/************************************************************************/}
@@ -225,11 +228,11 @@ export default function DisbursementReports({}) {
             }}
             initial={{ height: 0, opacity: 0 }}
           >
-            <Card className={'mt-4 gap-5 shadow-none'}>
+            <Card className={'mt-4 border-none shadow-none w-full'}>
               {Object.keys(report).length > 0 ? (
-                <>
-                  <div className="flex flex-col flex-wrap sm:flex-row md:justify-between">
-                    <div className="flex flex-1 flex-col gap-4">
+                <div className="grid grid-cols-1 gap-4 lg:gap-6">
+                  <div className="flex flex-col sm:flex-row sm:flex-wrap gap-4 lg:gap-6 w-full">
+                    <div className="flex flex-col flex-1 gap-2">
                       <TotalValueStat
                         count={report?.batches?.count || 0}
                         icon={{
@@ -240,18 +243,19 @@ export default function DisbursementReports({}) {
                         value={formatCurrency(report?.batches?.value || 0)}
                       />
                     </div>
-                    <div className="flex flex-1 flex-col gap-4">
+                    <div className="flex flex-col flex-1 gap-2">
                       <TotalValueStat
                         count={report?.direct?.all?.count || 0}
                         icon={{
                           component: <ListBulletIcon className="h-5 w-5" />,
-                          color: 'primary-800',
+                          color: 'primary',
                         }}
                         label={'Total Direct Batches'}
                         value={formatCurrency(report?.direct?.all?.value || 0)}
                       />
                     </div>
-                    <div className="flex flex-1 flex-col gap-4">
+
+                    <div className="flex flex-col flex-1 gap-2">
                       <TotalValueStat
                         count={report?.voucher?.all?.count || 0}
                         icon={{
@@ -264,8 +268,8 @@ export default function DisbursementReports({}) {
                     </div>
                   </div>
 
-                  <div className="flex flex-col flex-wrap sm:flex-row md:justify-evenly">
-                    <div className="flex flex-1 flex-col gap-4">
+                  <div className="flex flex-col sm:flex-row sm:flex-wrap gap-4 lg:gap-6 w-full">
+                    <div className="flex flex-col flex-1 gap-2">
                       <TotalValueStat
                         count={report?.direct?.proccessed?.count || 0}
                         icon={{
@@ -277,6 +281,7 @@ export default function DisbursementReports({}) {
                           report?.direct?.proccessed?.value || 0,
                         )}
                       />
+
                       <TotalValueStat
                         count={report?.voucher?.proccessed?.count || 0}
                         icon={{
@@ -290,7 +295,7 @@ export default function DisbursementReports({}) {
                       />
                     </div>
 
-                    <div className="flex flex-1 flex-col gap-4">
+                    <div className="flex flex-col flex-1 gap-2">
                       <TotalValueStat
                         count={
                           report?.directTransactions?.successful?.count || 0
@@ -304,6 +309,7 @@ export default function DisbursementReports({}) {
                           report?.directTransactions?.successful?.value || 0,
                         )}
                       />
+
                       <TotalValueStat
                         count={report?.directTransactions?.failed?.count || 0}
                         icon={{
@@ -317,7 +323,7 @@ export default function DisbursementReports({}) {
                       />
                     </div>
 
-                    <div className="flex flex-1 flex-col gap-4">
+                    <div className="flex flex-col flex-1 gap-2">
                       <TotalValueStat
                         count={
                           report?.voucherTransactions?.successful?.count || 0
@@ -331,6 +337,7 @@ export default function DisbursementReports({}) {
                           report?.voucherTransactions?.successful?.value || 0,
                         )}
                       />
+
                       <TotalValueStat
                         count={report?.voucherTransactions?.failed?.count || 0}
                         icon={{
@@ -344,7 +351,7 @@ export default function DisbursementReports({}) {
                       />
                     </div>
                   </div>
-                </>
+                </div>
               ) : (
                 <TotalStatsLoader className={'flex-wrap'} length={8} />
               )}
@@ -354,44 +361,17 @@ export default function DisbursementReports({}) {
       </Card>
 
       <Card className={'mb-8 w-full'}>
-        <div className="mb-4 flex w-full items-center justify-between gap-8">
-          <Tabs
-            className={'my-2 mr-auto max-w-md'}
-            currentTab={currentTabIndex}
-            navigateTo={navigateTo}
-            tabs={SERVICE_TYPES}
+        <div className=" flex w-full items-center justify-between gap-8">
+          <CardHeader
+            infoText={'Batch logs and history of the disbursement transactions'}
+            title={`Batch History (${dateRange?.range || '--'})`}
           />
-          <div className="flex w-full max-w-md gap-4">
-            <Search
-              // className={'mt-auto'}
-              classNames={{ input: 'h-10' }}
-              placeholder={'Search by name, or type...'}
-              onChange={(v) => {
-                setSearchQuery(v);
-              }}
-            />
-            <Button
-              startContent={<ArrowDownTrayIcon className="h-5 w-5" />}
-              onPress={handleFileExportToCSV}
-            >
-              Export
-            </Button>
-          </div>
         </div>
+        {/* TABLE COMPONENT FROM CUSTOM HOOK */}
         {activeTab}
       </Card>
 
-      {/**************** IF TOP_OVER RENDERING IS REQUIRED *******************/}
-      {openReportsModal && (
-        <ReportDetailsViewer
-          batch={selectedBatch}
-          columns={SINGLE_TRANSACTION_REPORTS_COLUMNS}
-          openReportsModal={openReportsModal}
-          setOpenReportsModal={setOpenReportsModal}
-          setSelectedBatch={setSelectedBatch}
-        />
-      )}
-      {/************************************************************************/}
+      <BatchDetailsModal workspaceID={workspaceID} />
     </>
   );
 }

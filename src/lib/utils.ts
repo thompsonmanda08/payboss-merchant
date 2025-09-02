@@ -3,12 +3,22 @@ import { clsx } from 'clsx';
 import { ClassValue } from 'clsx/clsx';
 import { twMerge } from 'tailwind-merge';
 
-import { ActivityLogGroup } from '@/app/dashboard/[workspaceID]/workspace-settings/components/wallet-transaction-log';
-
-import { AIRTEL_NO, BASE_URL, MTN_NO, ZAMTEL_NO } from './constants';
+import {
+  AIRTEL_NO,
+  BASE_URL,
+  MTN_NO,
+  SERVICES_BASE_URL,
+  ZAMTEL_NO,
+} from './constants';
+import { ActivityLogGroup } from '@/app/dashboard/[workspaceID]/workspace-settings/_components/wallet';
 
 export const apiClient = axios.create({
   baseURL: BASE_URL,
+  timeout: 30000,
+}) as AxiosInstance;
+
+export const externalApiClient = axios.create({
+  baseURL: SERVICES_BASE_URL,
   timeout: 30000,
 }) as AxiosInstance;
 

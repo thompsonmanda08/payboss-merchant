@@ -42,7 +42,7 @@ export default function Step1({
   return (
     <>
       <CardHeader
-        handleClose={() => backToStart()}
+        // handleClose={() => backToStart()}
         infoText={
           'Information about your business to help us verify your identity.'
         }

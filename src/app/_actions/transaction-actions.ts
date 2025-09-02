@@ -5,7 +5,7 @@ import authenticatedApiClient, {
   handleError,
   successResponse,
 } from '@/lib/api-config';
-import { APIResponse } from '@/types';
+import { APIResponse, DateRangeFilter, Pagination } from '@/types';
 import { revalidatePath } from 'next/cache';
 
 // ****************** ******************************** ************************** //
@@ -29,6 +29,7 @@ import { revalidatePath } from 'next/cache';
  */
 export async function getAllBulkTransactions(
   workspaceID: string,
+  filters?: DateRangeFilter & Pagination,
 ): Promise<APIResponse> {
   // const session = await getUserSession()
   // const merchantID = session?.user?.merchantID
@@ -36,7 +37,8 @@ export async function getAllBulkTransactions(
     return handleBadRequest('Workspace ID is required');
   }
 
-  const url = `merchant/transaction/payments/bulk/batches/${workspaceID}`;
+  // const url = `merchant/transaction/payments/bulk/batches/${workspaceID}`;
+  const url = `merchant/transaction/${workspaceID}/payments/bulk/batches?start_date=${filters?.start_date}&end_date=${filters?.end_date}&page=${filters?.page}&limit=${filters?.limit}`;
 
   try {
     const res = await authenticatedApiClient({ url });
@@ -63,16 +65,19 @@ export async function getAllBulkTransactions(
  * - `status`: The HTTP status code for the operation.
  * - `statusText`: The HTTP status text for the operation.
  */
-export async function getBatchDetails(batchID: string): Promise<APIResponse> {
+export async function getBatchDetails(
+  workspaceID: string,
+  batchID: string,
+  filters: DateRangeFilter = { page: 1, limit: 20 },
+): Promise<APIResponse> {
   if (!batchID) {
     return handleBadRequest('Batch ID is required');
   }
 
-  const url = `merchant/transaction/payments/bulk/batch/details/${batchID}`;
+  const url = `merchant/transaction/${workspaceID}/payments/bulk/batch/${batchID}/details?page=${filters?.page}&limit=${filters?.limit}`;
 
   try {
     const res = await authenticatedApiClient({ url });
-
     return successResponse(res.data);
   } catch (error) {
     return handleError(error, 'GET | BATCH DETAILS', url);
@@ -226,12 +231,14 @@ export async function submitBatchForApproval(
 
 export async function getWalletPrefundHistory(
   workspaceID: string,
+  filters?: DateRangeFilter,
 ): Promise<APIResponse> {
   if (!workspaceID) {
     return handleBadRequest('Workspace ID is required');
   }
 
-  const url = `merchant/workspace/${workspaceID}/wallet/prefund/history`;
+  // const url = `merchant/workspace/${workspaceID}/wallet/prefund/history`;
+  const url = `merchant/workspace/${workspaceID}/wallet/prefund/history??start_date=${filters?.start_date}&end_date=${filters?.end_date}&page=${filters?.page}&limit=${filters?.limit}`;
 
   try {
     const res = await authenticatedApiClient({ url });
@@ -258,12 +265,14 @@ export async function getWalletPrefundHistory(
  */
 export async function getBulkAnalyticReports(
   workspaceID: string,
-  dateFilter: any,
+  service: string,
+  dateFilter: DateRangeFilter & Pagination,
 ): Promise<APIResponse> {
   if (!workspaceID) {
     return handleBadRequest('Workspace ID is required');
   }
 
+  // const url = `analytics/merchant/workspace/${workspaceID}/bulk/${service}/payments`;
   const url = `analytics/merchant/workspace/${workspaceID}/bulk/payments`;
 
   try {
@@ -346,10 +355,10 @@ export async function getCollectionsReport(
 export async function getCollectionLatestTransactions(
   workspaceID: string,
   service: string,
-  dateFilter: any,
+  dateFilter: DateRangeFilter,
 ): Promise<APIResponse> {
-  if (!workspaceID) {
-    return handleBadRequest('Workspace ID is required');
+  if (!service || !workspaceID) {
+    return handleBadRequest('Workspace ID and Service are required');
   }
 
   const url = `merchant/transaction/collections/${service}/${workspaceID}`;

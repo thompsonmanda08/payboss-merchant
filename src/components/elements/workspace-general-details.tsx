@@ -1,4 +1,4 @@
-import { Snippet, Switch, useDisclosure, addToast } from '@heroui/react';
+import { Snippet, useDisclosure, addToast, Divider } from '@heroui/react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -18,6 +18,8 @@ import useWorkspaces from '@/hooks/use-workspaces';
 import { QUERY_KEYS, WORKSPACE_TYPES } from '@/lib/constants';
 import { cn, syntaxHighlight } from '@/lib/utils';
 import { ErrorState } from '@/types';
+import TerminalsConfig from '@/app/dashboard/[workspaceID]/workspace-settings/_components/terminals-api-config';
+import { SaveIcon } from 'lucide-react';
 
 function WorkspaceDetails({
   workspaceID,
@@ -44,6 +46,7 @@ function WorkspaceDetails({
     onOpen: onOpenAdd,
     onClose: onCloseAdd,
   } = useDisclosure();
+
   const [error, setError] = useState<ErrorState>({
     status: false,
     message: '',
@@ -53,7 +56,6 @@ function WorkspaceDetails({
   const [deleteWorkspaceName, setDeleteWorkspaceName] = useState('');
   const [callbackURL, setCallbackURL] = useState({ method: 'GET', url: '' });
   const { activeWorkspace } = useWorkspaces();
-  const [isVisible, setIsVisible] = useState(activeWorkspace?.isVisible);
 
   const { data: callbackResponse } = useWorkspaceCallbackURL(workspaceID);
 
@@ -168,10 +170,7 @@ function WorkspaceDetails({
 
   // DEACTIVATE / DELETE WORKSPACE
   async function handleDeleteWorkspace() {
-    setDeleteLoading(true);
-
     if (deleteWorkspaceName !== activeWorkspace?.workspace) {
-      setDeleteLoading(false);
       setError({
         status: true,
         message: 'Type the workspace name to confirm delete',
@@ -180,16 +179,11 @@ function WorkspaceDetails({
       return;
     }
 
+    setDeleteLoading(true);
     const response = await deleteWorkspace(workspaceID);
 
     if (response?.success) {
-      queryClient.invalidateQueries({
-        queryKey: [QUERY_KEYS.WORKSPACES],
-      });
-      queryClient.invalidateQueries({
-        queryKey: [QUERY_KEYS.SETUP],
-      });
-      setDeleteLoading(false);
+      queryClient.invalidateQueries();
 
       addToast({
         color: 'success',
@@ -197,33 +191,16 @@ function WorkspaceDetails({
         description: 'Workspaces Deactivated successfully!',
       });
       back();
-
-      return;
+    } else {
+      addToast({
+        title: 'Error',
+        color: 'danger',
+        description: 'Failed to Deactivate Workspace!',
+      });
     }
 
-    addToast({
-      title: 'Error',
-      color: 'danger',
-      description: 'Failed to Deactivate Workspace!',
-    });
     setDeleteLoading(false);
   }
-
-  // CHECK IF WORKSPACE IS VISIBLE
-  useEffect(() => {
-    // CHECK VISIBILITY OF WORKSPACE
-    if (activeWorkspace != undefined && activeWorkspace?.isVisible) {
-      setIsVisible(activeWorkspace?.isVisible);
-    }
-
-    // CHECK IF WORKSPACE IS A SANDBOX
-    // if (
-    //   activeWorkspace != undefined &&
-    //   activeWorkspace?.workspace?.toLowerCase() == "sandbox"
-    // ) {
-    //   setIsSandbox(true);
-    // }
-  }, [activeWorkspace]);
 
   // CLEAR ERROR STATE
   useEffect(() => {
@@ -265,7 +242,7 @@ function WorkspaceDetails({
       <div className="flex w-full flex-1 flex-col gap-4">
         <div className="flex flex-col gap-6">
           <form
-            className="flex w-full flex-col gap-4 sm:items-start md:flex-row md:items-end"
+            className="flex w-full  flex-col gap-4 sm:items-start md:flex-row md:items-end"
             role={'edit-workspace-details'}
             onSubmit={handleUpdateWorkspace}
           >
@@ -280,7 +257,7 @@ function WorkspaceDetails({
 
             <Input
               classNames={{
-                wrapper: cn('', { 'w-full max-w-[700px]': isSandbox }),
+                wrapper: cn('max-w-full', { 'w-full  w-full': isSandbox }),
               }}
               defaultValue={activeWorkspace?.description}
               isDisabled={loading || isSandbox}
@@ -295,43 +272,19 @@ function WorkspaceDetails({
                 isLoading={loading}
                 loadingText={'Saving...'}
                 type="submit"
+                startContent={<SaveIcon className="h-5 w-5" />}
               >
-                Save Changes
+                Save
               </Button>
             )}
           </form>
         </div>
       </div>
 
-      <hr className="my-6 h-px bg-foreground-900/5" />
-
-      {/* <div className="flex flex-col gap-8 md:flex-row md:justify-between md:gap-16 xl:gap-24">
-        <div className="flex w-full items-center justify-between md:flex-row">
-          <div className="flex max-w-4xl flex-col gap-2">
-            <h2 className="text-sm font-semibold leading-3 text-foreground sm:text-base">
-              Add Users to Workspace
-            </h2>
-            <p className="text-xs leading-6 text-gray-400 sm:text-sm">
-              Give others access to this workspace
-            </p>
-          </div>
-
-          <Button
-            className="rounded-md px-3 py-2 text-sm font-semibold shadow-sm"
-            endContent={<PlusIcon className="h-5 w-5" />}
-            onClick={onOpenAdd}
-          >
-            Add Members
-          </Button>
-        </div>
-      </div> */}
-
-      {/* DISBURSEMENTS WORKSPACE DOES NOT NEED A CALLBACK-URL */}
+      {/* COLLECTION WORKSPACE CALLBACK-URL AND TERMINAL CONFIGS */}
       {activeWorkspace?.workspaceType !== WORKSPACE_TYPES[1]?.ID && (
         <>
-          {/* <hr className="my-4 h-px bg-foreground-900/5 sm:my-6" /> */}
-
-          {/* CHANGE WORKSPACE VISIBILITY */}
+          <Divider className="my-6 h-px" />
           <div className="flex flex-col gap-6">
             <div className="flex flex-col gap-6">
               <div className="flex max-w-4xl flex-col gap-2 lg:gap-1">
@@ -345,62 +298,66 @@ function WorkspaceDetails({
               </div>
 
               <form
-                className="flex w-full flex-col gap-1 sm:items-start md:flex-row md:items-end"
+                className="flex w-full flex-col gap-4 sm:items-start md:flex-row md:items-end"
                 role={'edit-workspace-details'}
                 onSubmit={handleUpdateWorkspaceCallback}
               >
-                <SelectField
-                  className={cn(
-                    'max-w-[100px] bg-orange-300 bg-opacity-50 rounded-md',
-                    {
-                      'bg-primary-300 bg-opacity-50 rounded-md ':
-                        callbackURL.method == 'POST',
-                    },
-                  )}
-                  classNames={{
-                    value: cn(
-                      'font-bold text-orange-600 group-data-[has-value=true]:text-orange-600',
+                <div className="flex gap-2 w-full">
+                  <SelectField
+                    size="lg"
+                    className={cn(
+                      'max-w-[100px] bg-orange-300 bg-opacity-50 rounded-md',
                       {
-                        'text-primary-600 group-data-[has-value=true]:text-primary-600':
+                        'bg-primary-300 bg-opacity-50 rounded-md ':
                           callbackURL.method == 'POST',
                       },
-                    ),
-                  }}
-                  defaultValue={'GET'}
-                  isDisabled={isLoadingCallback}
-                  label="Method"
-                  options={['GET', 'POST']}
-                  placeholder={'GET'}
-                  prefilled={true}
-                  value={callbackURL?.method}
-                  wrapperClassName={cn('max-w-24')}
-                  onChange={(e) =>
-                    updateCallbackURL({ method: e.target.value })
-                  }
-                  // isInvalid={error?.onCallbackURL}
-                />
+                    )}
+                    classNames={{
+                      value: cn(
+                        'font-bold text-orange-600 group-data-[has-value=true]:text-orange-600',
+                        {
+                          'text-primary-600 group-data-[has-value=true]:text-primary-600':
+                            callbackURL.method == 'POST',
+                        },
+                      ),
+                    }}
+                    defaultValue={'GET'}
+                    isDisabled={isLoadingCallback}
+                    label="Method"
+                    options={['GET', 'POST']}
+                    placeholder={'GET'}
+                    prefilled={true}
+                    value={callbackURL?.method}
+                    wrapperClassName={cn('max-w-24')}
+                    onChange={(e) =>
+                      updateCallbackURL({ method: e.target.value })
+                    }
+                    // isInvalid={error?.onCallbackURL}
+                  />
 
-                <Input
-                  className="w-full"
-                  classNames={{
-                    wrapper: 'max-w-full',
-                  }}
-                  defaultValue={activeWorkspace?.callBackURL}
-                  isDisabled={loading}
-                  isInvalid={error?.onCallbackURL}
-                  label="URL"
-                  pattern="https?://.+"
-                  required={true}
-                  title="https://www.domain-name.com"
-                  value={callbackURL?.url}
-                  onChange={(e) => updateCallbackURL({ url: e.target.value })}
-                />
+                  <Input
+                    className="w-full"
+                    classNames={{
+                      wrapper: 'max-w-full',
+                    }}
+                    defaultValue={activeWorkspace?.callBackURL}
+                    isDisabled={loading}
+                    isInvalid={error?.onCallbackURL}
+                    label="URL"
+                    pattern="https?://.+"
+                    required={true}
+                    title="https://www.domain-name.com"
+                    value={callbackURL?.url}
+                    onChange={(e) => updateCallbackURL({ url: e.target.value })}
+                  />
+                </div>
 
                 <Button
                   isDisabled={isLoadingCallback || noCallbackChanges}
                   isLoading={isLoadingCallback}
                   loadingText={'Saving...'}
                   type="submit"
+                  startContent={<SaveIcon className="h-5 w-5" />}
                 >
                   Save
                 </Button>
@@ -453,26 +410,12 @@ function WorkspaceDetails({
               </div>
             </div>
           </div>
+          <Divider className="my-4 h-px  sm:my-6" />
+          <TerminalsConfig workspaceID={workspaceID} />
         </>
       )}
 
-      <hr className="my-4 h-px bg-foreground-900/5 sm:my-6" />
-
-      {/* CHANGE WORKSPACE VISIBILITY */}
-      <div className="flex w-full items-center justify-between">
-        <div className="flex max-w-4xl flex-col gap-2">
-          <h2 className="text-sm font-semibold leading-3 text-foreground sm:text-base">
-            Change Workspace Visibility
-          </h2>
-          <p className="text-xs leading-6 text-gray-400 sm:text-sm">
-            Change workspace to allow other users to have access
-          </p>
-        </div>
-
-        <Switch isDisabled isSelected={true} />
-      </div>
-
-      <hr className="my-4 h-px bg-foreground-900/5 sm:my-6" />
+      <Divider className="my-4 h-px  sm:my-6" />
 
       {/* DELETE A WORKSPACE */}
       <div className="flex flex-col gap-8 md:flex-row md:justify-between">
@@ -481,10 +424,10 @@ function WorkspaceDetails({
             Deactivate Workspace
           </h2>
           <p className="text-xs leading-6 text-gray-400 sm:text-sm">
-            If you wish to deactivate or delete your workspace. This action can
-            only be reversed by contacting our support team. Please note that
-            all information related to this workspace will be retained for audit
-            purposes in accordance with regulatory requirements.
+            This action can only be reversed by contacting our support team.
+            Please note that all information related to this workspace will be
+            retained for audit purposes in accordance with regulatory
+            requirements.
           </p>
         </div>
 

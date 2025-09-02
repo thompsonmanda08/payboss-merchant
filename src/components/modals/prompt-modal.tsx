@@ -5,7 +5,7 @@ import {
   ModalBody,
   ModalFooter,
   ModalProps,
-} from '@heroui/modal';
+} from '@heroui/react';
 import { PropsWithChildren } from 'react';
 
 import { cn } from '@/lib/utils';
@@ -66,7 +66,12 @@ function PromptModal({
         <ModalBody className="gap-0 py-0 my-0">{children}</ModalBody>
         {!removeActionButtons && (
           <ModalFooter>
-            <Button color="danger" isDisabled={isDisabled} onPress={onClose}>
+            <Button
+              color="danger"
+              variant="light"
+              isDisabled={isDisabled}
+              onPress={onClose}
+            >
               {cancelText}
             </Button>
             {onConfirm && (

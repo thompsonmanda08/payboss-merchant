@@ -5,7 +5,7 @@ import {
   handleError,
   successResponse,
 } from '@/lib/api-config';
-import { apiClient } from '@/lib/utils';
+import { apiClient, externalApiClient } from '@/lib/utils';
 import { APIResponse } from '@/types';
 
 /**
@@ -34,7 +34,7 @@ export async function validateCheckoutData(
   const url = `transaction/collection/checkout/validation`;
 
   try {
-    const res = await apiClient.post(url, checkoutData);
+    const res = await externalApiClient.post(url, checkoutData);
 
     return successResponse(res.data);
   } catch (error) {
@@ -97,7 +97,9 @@ export async function payWithMobileMoney(
     !checkoutData?.phoneNumber ||
     !checkoutData?.amount
   ) {
-    return handleBadRequest();
+    return handleBadRequest(
+      'Missing Required Params: Transaction/Service/Workspace ID',
+    );
   }
 
   const { transactionID, serviceID, workspaceID, phoneNumber, amount } =
@@ -106,7 +108,7 @@ export async function payWithMobileMoney(
   const url = `transaction/collection/${workspaceID}/${serviceID}/mobile/${transactionID}/${phoneNumber}/${amount}`;
 
   try {
-    const res = await apiClient.get(url);
+    const res = await externalApiClient.get(url);
 
     return successResponse(res.data);
   } catch (error: Error | any) {
@@ -143,7 +145,7 @@ export async function payWithBankCard(checkoutData: any): Promise<APIResponse> {
   const url = `transaction/collection/${workspaceID}/${serviceID}/card`;
 
   try {
-    const res = await apiClient.post(url, checkoutData);
+    const res = await externalApiClient.post(url, checkoutData);
 
     return successResponse(res.data);
   } catch (error: Error | any) {
@@ -164,47 +166,16 @@ export async function payWithBankCard(checkoutData: any): Promise<APIResponse> {
 export async function getTransactionStatus(
   transactionID: string,
 ): Promise<APIResponse> {
-  if (!transactionID) {
-    return {
-      success: false,
-      message: 'Missing Required Params: Transaction ID',
-      data: null,
-      status: 400,
-      statusText: 'BAD REQUEST',
-    };
-  }
+  if (!transactionID)
+    return handleBadRequest('Missing Required Params: Transaction ID');
 
   const url = `transaction/collection/checkout/status/${transactionID}`;
 
   try {
-    const res = await apiClient.get(url);
+    const res = await externalApiClient.get(url);
 
-    return {
-      success: true,
-      message: 'Transaction status fetched',
-      data: res.data,
-      status: res.status,
-      statusText: res.statusText,
-    };
+    return successResponse(res.data, 'Transaction status fetched');
   } catch (error: Error | any) {
-    console.error({
-      endpoint: 'GET | TRANSACTION STATUS ~ ' + url,
-      status: error?.response?.status,
-      statusText: error?.response?.statusText,
-      headers: error?.response?.headers,
-      config: error?.response?.config,
-      data: error?.response?.data || error,
-    });
-
-    return {
-      success: false,
-      message:
-        error?.response?.data?.error ||
-        error?.response?.config?.data?.error ||
-        'No Server Response',
-      data: error?.response?.data,
-      status: error?.response?.status,
-      statusText: error?.response?.statusText,
-    };
+    return handleError(error, 'GET | TRANSACTION STATUS', url);
   }
 }

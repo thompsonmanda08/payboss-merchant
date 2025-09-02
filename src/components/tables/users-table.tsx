@@ -1,11 +1,11 @@
 import {
-  ArrowPathIcon,
-  LockClosedIcon,
-  LockOpenIcon,
-  PencilSquareIcon,
-  PlusIcon,
-  TrashIcon,
-} from '@heroicons/react/24/outline';
+  Lock as LockClosedIcon,
+  Unlock as LockOpenIcon,
+  PenSquare as PencilSquareIcon,
+  Plus as PlusIcon,
+  Trash2 as TrashIcon,
+  UserLock,
+} from 'lucide-react';
 import {
   Table,
   TableHeader,
@@ -297,7 +297,7 @@ export default function UsersTable({
                       setOpenResetPasswordPrompt(true);
                     }}
                   >
-                    <ArrowPathIcon className="h-5 w-5" />
+                    <UserLock className="h-5 w-5" />
                   </span>
                 </Tooltip>
               </>

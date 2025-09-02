@@ -14,7 +14,12 @@ import { getSubscriptionPacks } from '@/app/_actions/subscription-actions';
 import {
   getAllBulkTransactions,
   getBatchDetails,
+  getBulkAnalyticReports,
+  getCollectionLatestTransactions,
+  getCollectionsReport,
+  getRecentInvoices,
   getWalletPrefundHistory,
+  getWalletStatementReport,
 } from '@/app/_actions/transaction-actions';
 import { getAllUsers, getUser } from '@/app/_actions/user-actions';
 import { getCheckoutURL } from '@/app/_actions/vas-actions';
@@ -29,6 +34,7 @@ import {
   initializeWorkspace,
 } from '@/app/_actions/workspace-actions';
 import { AUTH_SESSION, QUERY_KEYS } from '@/lib/constants';
+import { DateRangeFilter, Pagination } from '@/types';
 
 export const useGeneralConfigOptions = () =>
   useQuery({
@@ -98,13 +104,14 @@ export const useWorkspaceInit = (workspaceID: string) =>
   useQuery({
     queryKey: [QUERY_KEYS.WORKSPACE_SESSION, workspaceID],
     queryFn: async () => await initializeWorkspace(workspaceID),
+    gcTime: 1000 * 60 * 5,
     refetchOnMount: true,
-    refetchInterval: 1000 * 60 * 3, // 3minutes
+    refetchInterval: 1000 * 60 * 5, // 3minutes
     refetchIntervalInBackground: true,
     refetchOnWindowFocus: true,
     retry: 3,
     retryDelay: 3000,
-    staleTime: 60 * 1000 * 3,
+    staleTime: 60 * 1000 * 5,
   });
 
 export const useRefreshToken = (enable: boolean) =>
@@ -139,25 +146,45 @@ export const useWorkspaceMembers = (workspaceID: string) =>
     staleTime: Infinity,
   });
 
-export const useBulkTransactions = (workspaceID: string) =>
+export const useBulkTransactions = ({
+  workspaceID,
+  filters,
+}: {
+  workspaceID: string;
+  filters?: DateRangeFilter & Pagination;
+}) =>
   useQuery({
-    queryKey: [QUERY_KEYS.BULK_TRANSACTIONS, workspaceID],
-    queryFn: async () => await getAllBulkTransactions(workspaceID),
+    queryKey: [QUERY_KEYS.BULK_TRANSACTIONS, filters, workspaceID],
+    queryFn: async () => await getAllBulkTransactions(workspaceID, filters),
     refetchOnMount: true,
   });
 
-export const useBatchDetails = (batchID: string) =>
+export const useBatchDetails = ({
+  workspaceID,
+  batchID,
+  filters,
+}: {
+  workspaceID: string;
+  batchID: string;
+  filters?: DateRangeFilter;
+}) =>
   useQuery({
-    queryKey: [QUERY_KEYS.BATCH_DETAILS, batchID],
-    queryFn: async () => await getBatchDetails(batchID),
+    queryKey: [QUERY_KEYS.BATCH_DETAILS, filters, batchID, workspaceID],
+    queryFn: async () => await getBatchDetails(workspaceID, batchID, filters),
     refetchOnMount: true,
     staleTime: Infinity,
   });
 
-export const useWalletPrefundHistory = (workspaceID: string) =>
+export const useWalletPrefundHistory = ({
+  workspaceID,
+  filters,
+}: {
+  workspaceID: string;
+  filters: DateRangeFilter;
+}) =>
   useQuery({
-    queryKey: [QUERY_KEYS.WALLET_HISTORY, workspaceID],
-    queryFn: async () => await getWalletPrefundHistory(workspaceID),
+    queryKey: [QUERY_KEYS.WALLET_HISTORY, filters, workspaceID],
+    queryFn: async () => await getWalletPrefundHistory(workspaceID, filters),
     refetchOnMount: true,
     staleTime: Infinity,
   });
@@ -181,7 +208,7 @@ export const useWorkspaceTerminals = (workspaceID: string) =>
   useQuery({
     queryKey: [QUERY_KEYS.WORKSPACE_TERMINALS, workspaceID],
     queryFn: async () => await getAllWorkspaceTerminals(workspaceID),
-    staleTime: 30 * 1000,
+    staleTime: Infinity,
     refetchOnMount: true,
   });
 
@@ -192,11 +219,17 @@ export const useTillNumber = (workspaceID: string) =>
     staleTime: Infinity,
   });
 
-export const useActivePrefunds = (workspaceID: string) =>
+export const useActivePrefunds = ({
+  workspaceID,
+  pagination,
+}: {
+  workspaceID: string;
+  pagination: Pagination;
+}) =>
   useQuery({
-    queryKey: [QUERY_KEYS.ACTIVE_PREFUND, workspaceID],
-    queryFn: async () => await getWalletPrefunds(workspaceID),
-    staleTime: 30 * 1000,
+    queryKey: [QUERY_KEYS.ACTIVE_PREFUND, pagination, workspaceID],
+    queryFn: async () => await getWalletPrefunds(workspaceID, pagination),
+    staleTime: 60 * 1000 * 3,
   });
 
 export const useWorkspaceCallbackURL = (workspaceID: string) =>
@@ -226,3 +259,83 @@ export const useWorkspaceSubscriptions = (workspaceID: string) =>
     queryFn: async () => await getSubscriptionPacks(workspaceID),
     staleTime: Infinity,
   });
+
+export const useRecentInvoices = ({
+  workspaceID,
+  filters,
+}: {
+  workspaceID: string;
+  filters: DateRangeFilter;
+}) => {
+  return useQuery({
+    queryKey: [QUERY_KEYS.INVOICES, workspaceID],
+    queryFn: () => getRecentInvoices(workspaceID, { ...filters }),
+  });
+};
+
+/* TRANSACTIONS */
+export const useRecentTransactions = ({
+  workspaceID,
+  service,
+  filters,
+  queryKeys,
+}: {
+  workspaceID: string;
+  service: string;
+  queryKeys: string[];
+  filters: DateRangeFilter;
+}) => {
+  return useQuery({
+    queryKey: [...queryKeys, service, filters, workspaceID],
+    queryFn: () =>
+      getCollectionLatestTransactions(workspaceID, service, filters),
+    staleTime: Infinity,
+  });
+};
+
+export const useCollectionReports = ({
+  workspaceID,
+  service,
+  filters,
+}: {
+  workspaceID: string;
+  service: string;
+  filters: DateRangeFilter;
+}) => {
+  return useQuery({
+    queryKey: [QUERY_KEYS.COLLECTION_REPORTS, service, filters, workspaceID],
+    queryFn: () => getCollectionsReport(workspaceID, service, filters),
+    staleTime: Infinity,
+  });
+};
+
+export const useDisbursementsReports = ({
+  workspaceID,
+  service,
+  filters,
+}: {
+  workspaceID: string;
+  service: 'direct' | 'voucher';
+  filters: DateRangeFilter & Pagination;
+}) => {
+  return useQuery({
+    queryKey: [QUERY_KEYS.DISBURSEMENTS_REPORTS, service, filters, workspaceID],
+    queryFn: () => getBulkAnalyticReports(workspaceID, service, filters),
+    staleTime: Infinity,
+  });
+};
+
+export const useWalletReports = ({
+  workspaceID,
+  filters,
+}: {
+  workspaceID: string;
+  filters: DateRangeFilter;
+}) => {
+  return useQuery({
+    queryKey: [QUERY_KEYS.WALLET_STATEMENT_REPORTS, filters, workspaceID],
+    queryFn: () => getWalletStatementReport(workspaceID, filters),
+    staleTime: Infinity,
+    refetchOnMount: true,
+  });
+};

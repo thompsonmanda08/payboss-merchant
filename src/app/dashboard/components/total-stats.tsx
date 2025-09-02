@@ -25,7 +25,7 @@ function TotalValueStat({
           {icon?.component}
         </div>
         <div className="flex flex-col">
-          <span className="text-nowrap text-xs font-medium capitalize text-slate-600">
+          <span className="text-nowrap text-xs font-medium capitalize text-slate-600 dark:text-slate-200">
             {label}
           </span>
           <span className="text-nowrap font-medium capitalize text-foreground/80">
@@ -37,7 +37,6 @@ function TotalValueStat({
         <Button
           className={cn(
             'h-max min-h-max max-w-max cursor-pointer rounded-lg bg-primary-50 p-2 text-[13px] font-semibold capitalize text-primary',
-
             {
               'bg-red-50 text-red-500': icon?.color === 'danger',
               'bg-green-50 text-green-600': icon?.color === 'success',

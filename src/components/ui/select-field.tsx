@@ -37,7 +37,7 @@ function SelectField({
   className,
   classNames,
   wrapperClassName,
-
+  size = 'lg',
   isInvalid,
   prefilled = false,
   ...props
@@ -45,7 +45,7 @@ function SelectField({
   return (
     <div
       className={cn(
-        'flex w-full max-w-md flex-col items-start',
+        'flex w-full max-w-md flex-col gap-1 items-start',
         wrapperClassName,
         classNames?.wrapper,
       )}
@@ -69,19 +69,20 @@ function SelectField({
         className={`group relative flex w-full flex-col items-start justify-start gap-1`}
       >
         <Select
+          size={size}
           className={cn('font-medium', className)}
           classNames={{
             base: cn(
-              'text-lg shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium text-foreground placeholder:text-muted-foreground',
+              'text-lg transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium text-foreground placeholder:text-muted-foreground',
               classNames?.base,
             ),
             value: cn(
-              'text-foreground group-data-[has-value=true]:text-foreground font-inter tracking-tight capitalize',
+              'text-foreground text-sm group-data-[has-value=true]:text-foreground font-inter tracking-tight capitalize',
               classNames?.value,
             ),
             trigger: cn(
               cn(
-                'focus:border-1 focus:border-primary/70 focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/30 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50 flex h-10 w-full rounded-md border border-input focus-active:border-primary bg-transparent data-[focus=true]:border-primary data-[open=true]:border-primary capitalize data-[hover=true]:border-primary/70',
+                'focus:border-1 focus:border-primary/70 focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/30 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50 flex h-10 w-full rounded-md border border-input focus-active:border-primary bg-transparent text-sm data-[focus=true]:border-primary data-[open=true]:border-primary capitalize data-[hover=true]:border-primary/70',
                 classNames?.trigger,
               ),
               // {

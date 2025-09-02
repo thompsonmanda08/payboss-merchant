@@ -3,67 +3,70 @@ import { AxiosRequestConfig, AxiosRequestHeaders } from 'axios';
 import { getAuthSession } from '@/app/_actions/config-actions';
 import { APIResponse } from '@/types';
 
-import { apiClient } from './utils';
+import { apiClient, externalApiClient } from './utils';
 
-// Add response interceptor for error handling
-apiClient.interceptors.response.use(
-  (response: any) => response,
-  async (error: Error | any) => {
-    const originalRequest = error.config;
-
-    // Network error (no response)
-    if (!error.response) {
-      return Promise.reject({
-        type: 'NoResponse Error',
-        message: 'No response from server. Please try again.',
-        request: originalRequest,
-        details: error,
-      });
-    }
-
-    // Timeout error
-    if (error.code === 'ECONNABORTED') {
-      throw {
-        ...error,
-        type: 'Timeout Error',
-        message: 'Request timed out! Please try again.',
-      };
-    }
-
-    //network error
-
-    if (
-      error.code == 'ECONNREFUSED' ||
-      error.code == 'ECONNRESET' ||
-      error.code == 'ENOTFOUND'
-    ) {
-      return Promise.reject({
-        type: 'Network Error',
-        message: 'Please check your internet connection.',
-      });
-    }
-
-    const { status, data } = error.response;
-
-    // Handle specific error codes
-    const errorMap: { [x: string]: string } = {
-      400: 'Bad request',
-      403: 'Forbidden',
-      404: 'Resource not found',
-      500: 'Internal server error',
-      502: 'Bad gateway',
-      503: 'Service unavailable',
-    };
-
+// Reusable error handler following DRY principle
+const createErrorHandler = () => async (error: Error | any) => {
+  // Timeout error
+  if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
     throw {
       ...error,
-      type: 'api',
-      status,
-      message: data?.message || errorMap[status] || 'Request failed',
-      details: data?.errors || {},
+      type: 'Timeout Error',
+      message: 'Request timed out! Please try again',
     };
-  },
-);
+  }
+
+  // Network error
+  if (
+    error.code === 'ECONNREFUSED' ||
+    error.code === 'ECONNRESET' ||
+    error.code === 'ENOTFOUND'
+  ) {
+    return Promise.reject({
+      ...error,
+      type: 'Network Error',
+      message: 'Please check your internet connection.',
+    });
+  }
+
+  // No response error
+  if (!error.response) {
+    return Promise.reject({
+      ...error,
+      type: 'No Response Error',
+      message: 'No response from server.',
+    });
+  }
+
+  const { status, data } = error.response;
+
+  // Handle specific error codes
+  const errorMap: { [x: string]: string } = {
+    400: 'Bad request',
+    403: 'Forbidden',
+    404: 'Resource not found',
+    500: 'Internal server error',
+    502: 'Bad gateway',
+    503: 'Service unavailable',
+  };
+
+  return Promise.reject({
+    ...error,
+    // details: data?.errors || {},
+    type: 'API',
+    status,
+    message:
+      data?.message || data?.error || errorMap[status] || 'Request failed',
+  });
+};
+
+// Shared response and error handlers
+const responseHandler = (response: any) => response;
+const errorHandler = createErrorHandler();
+
+// Apply the same interceptors to both API clients
+apiClient.interceptors.response.use(responseHandler, errorHandler);
+externalApiClient.interceptors.response.use(responseHandler, errorHandler);
 
 export type RequestType = AxiosRequestConfig & {
   contentType?: AxiosRequestHeaders['Content-Type'];
@@ -179,25 +182,27 @@ export function handleError(
   url: string,
 ): APIResponse {
   console.error({
+    error,
+    config: error?.config,
+    status: error?.response?.status || 500,
     endpoint: `${method} | ~ ${url}`,
-    status: error?.response?.status,
-    statusText: error?.response?.statusText,
-    headers: error?.response?.headers,
-    config: error?.response?.config,
-    data: error?.response?.data,
-    details: error,
+    apiRoute: `${error?.config?.baseURL || error?.request?.baseURL}/${error?.config?.url || error?.request?.url}`,
+    code: error?.code,
+    type: error?.type,
+    message: error?.message,
+    data: error?.response?.data || null,
   });
 
   return {
     success: false,
     message:
-      error?.response?.data?.error ||
-      error?.response?.data?.message ||
-      error?.response?.config?.data?.error ||
+      error?.response?.data?.error || // SERVER API ERROR
+      error?.response?.data?.message || // CLIENT API ERROR
       error?.message ||
       'No Server Response',
     data: null,
     status: error?.response?.status || 500,
-    statusText: error?.response?.statusText || 'INTERNAL SERVER ERROR',
+    statusText:
+      error?.response?.statusText || error?.code || 'INTERNAL SERVER ERROR',
   };
 }

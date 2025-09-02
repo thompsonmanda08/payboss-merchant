@@ -1,11 +1,11 @@
 'use client';
 
 import {
-  DocumentTextIcon,
-  ListBulletIcon,
-  TrashIcon,
-} from '@heroicons/react/24/outline';
-import { PlusIcon } from '@heroicons/react/24/outline';
+  FileText as DocumentTextIcon,
+  List as ListBulletIcon,
+  Trash2 as TrashIcon,
+  Plus as PlusIcon,
+} from 'lucide-react';
 import {
   Card,
   CardBody,
@@ -21,9 +21,8 @@ import React, { useEffect, useState } from 'react';
 import { createInvoice } from '@/app/_actions/vas-actions';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input-field';
-import { useWorkspaceInit } from '@/hooks/use-query-data';
 import { QUERY_KEYS } from '@/lib/constants';
-import { formatCurrency, formatDate } from '@/lib/utils';
+import { formatCurrency } from '@/lib/utils';
 
 const INIT_INVOICE: {
   customerName: string;
@@ -65,18 +64,18 @@ export default function InvoiceForm({
 }) {
   const queryClient = useQueryClient();
 
-  const { data: workspaceInit } = useWorkspaceInit(workspaceID);
-  const permissions = workspaceInit?.data?.workspacePermissions;
+  // const { data: workspaceInit } = useWorkspaceInit(workspaceID);
+  // const permissions = workspaceInit?.data?.workspacePermissions;
 
   const [formData, setFormData] = useState(INIT_INVOICE);
   const [selectedTab, setSelectedTab] = useState('invoice-details');
   const [isLoading, setIsLoading] = useState(false);
 
-  const thirtyDaysAgoDate = new Date();
+  // const thirtyDaysAgoDate = new Date();
 
-  thirtyDaysAgoDate.setDate(thirtyDaysAgoDate.getDate() - 30);
-  const start_date = formatDate(thirtyDaysAgoDate, 'YYYY-MM-DD');
-  const end_date = formatDate(new Date(), 'YYYY-MM-DD');
+  // thirtyDaysAgoDate.setDate(thirtyDaysAgoDate.getDate() - 30);
+  // const start_date = formatDate(thirtyDaysAgoDate, 'YYYY-MM-DD');
+  // const end_date = formatDate(new Date(), 'YYYY-MM-DD');
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
     const { name, value } = e.target;

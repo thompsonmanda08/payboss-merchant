@@ -1,16 +1,14 @@
 'use client';
-import { PencilIcon } from '@heroicons/react/20/solid';
 import {
-  CheckBadgeIcon,
-  DocumentCheckIcon,
-  FlagIcon,
-} from '@heroicons/react/24/outline';
-import {
-  DocumentIcon,
-  BuildingOffice2Icon,
-  CreditCardIcon,
-  ClipboardDocumentCheckIcon,
-} from '@heroicons/react/24/solid';
+  Pencil as PencilIcon,
+  BadgeCheck as CheckBadgeIcon,
+  FileCheck as DocumentCheckIcon,
+  Flag as FlagIcon,
+  File as DocumentIcon,
+  Building2 as BuildingOffice2Icon,
+  CreditCard as CreditCardIcon,
+  ClipboardCheck as ClipboardDocumentCheckIcon,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import useConfigOptions from '@/hooks/use-config-options';
@@ -110,13 +108,6 @@ function AccountVerification({}) {
       let hasChanged = false;
       let newSections = [...currentSections];
 
-      // FILTER OUT CONTRACTS IN KYC NOT COMPLETED
-      if (KYCStageID < 1) {
-        newSections = newSections.filter(
-          (section) => section.id !== 'contract',
-        );
-      }
-
       const updateStatus = (sectionId: string, status: string) => {
         const sectionIndex = newSections.findIndex((s) => s.id === sectionId);
 
@@ -192,6 +183,13 @@ function AccountVerification({}) {
 
       if (KYCStageID == 3 && isCompleteKYC && documents.signed_contract) {
         updateStatus('contract', 'completed');
+      }
+
+      // FILTER OUT CONTRACTS IN KYC NOT COMPLETED
+      if (KYCStageID <= 2) {
+        newSections = newSections.filter(
+          (section) => section.id !== 'contract',
+        );
       }
 
       return hasChanged ? newSections : currentSections;

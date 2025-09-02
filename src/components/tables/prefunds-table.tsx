@@ -1,4 +1,4 @@
-import { WalletIcon } from '@heroicons/react/24/outline';
+import { Wallet as WalletIcon } from 'lucide-react';
 import {
   Table,
   TableHeader,
@@ -8,7 +8,6 @@ import {
   TableCell,
   Button,
   Chip,
-  Pagination,
 } from '@heroui/react';
 import { format } from 'date-fns';
 import React, { Key } from 'react';
@@ -44,30 +43,11 @@ export default function PrefundsTable({
   rows,
   isLoading,
   removeWrapper,
-  // onRowAction = () => {},
-  // emptyCellValue,
   emptyDescriptionText,
   emptyTitleText,
   selectedKeys,
-  setSelectedKeys = (k: any) => {},
+  setSelectedKeys = () => {},
 }: PrefundTableProps) {
-  // const [rowsPerPage, setRowsPerPage] = React.useState(5);
-  // const [sortDescriptor, setSortDescriptor] = React.useState({
-  //   column: 'age',
-  //   direction: 'ascending',
-  // });
-  const rowsPerPage = 5;
-  const [page, setPage] = React.useState(1);
-
-  const pages = Math.ceil(rows?.length / rowsPerPage);
-
-  const items = React.useMemo(() => {
-    const start = (page - 1) * rowsPerPage;
-    const end = start + rowsPerPage;
-
-    return rows?.slice(start, end);
-  }, [page, rows, rowsPerPage]);
-
   const renderCell = React.useCallback((item: any, columnKey: Key | string) => {
     const cellValue = item[String(columnKey)];
 
@@ -119,45 +99,6 @@ export default function PrefundsTable({
         return cellValue;
     }
   }, []);
-
-  const bottomContent = React.useMemo(() => {
-    return (
-      <div className="flex items-center justify-center px-2 py-2">
-        {/* <span className="w-[30%] text-small text-default-400">
-          {selectedKeys === 'all'
-            ? 'All items selected'
-            : `${selectedKeys.size} of ${rows.length} selected`}
-        </span> */}
-        <Pagination
-          isCompact
-          showControls
-          showShadow
-          color="primary"
-          page={page}
-          total={pages}
-          onChange={setPage}
-        />
-        {/* <div className="hidden w-[30%] justify-end gap-2 sm:flex">
-          <Button
-            isDisabled={pages === 1}
-            size="sm"
-            variant="flat"
-            onPress={onPreviousPage}
-          >
-            Previous
-          </Button>
-          <Button
-            isDisabled={pages === 1}
-            size="sm"
-            variant="flat"
-            onPress={onNextPage}
-          >
-            Next
-          </Button>
-        </div> */}
-      </div>
-    );
-  }, [selectedKeys, items.length, page, pages]);
 
   const emptyContent = React.useMemo(() => {
     return (
@@ -213,14 +154,14 @@ export default function PrefundsTable({
     <Table
       isHeaderSticky
       aria-label="Prefunds table with custom cells"
-      bottomContent={bottomContent}
       bottomContentPlacement="outside"
-      className="max-h-[480px]"
+      className="max-h-[780px]"
       classNames={{
-        table: cn('align-top items-start justify-start', {
-          'min-h-[400px]': isLoading || !rows,
+        table: cn('align-top min-h-[400px] items-center justify-center', {
+          // 'min-h-max': pages <= 1,
+          // 'min-h-[200px]': isLoading || !rows,
         }),
-        base: cn('overflow-x-auto', { '': pages <= 1 }),
+        // wrapper: cn('min-h-max', { 'min-h-max': pages <= 1 }),
       }}
       color="primary"
       removeWrapper={removeWrapper}
@@ -245,14 +186,12 @@ export default function PrefundsTable({
         // align="top"
         emptyContent={emptyContent}
         isLoading={isLoading}
-        items={items}
+        items={rows}
+        // items={[]}
         loadingContent={loadingContent}
       >
         {(item) => (
-          <TableRow
-            key={item?.ID}
-            // isDisabled={Boolean(item?.isLocked)}
-          >
+          <TableRow key={item?.ID} isDisabled={Boolean(item?.isLocked)}>
             {(columnKey) => (
               <TableCell>{renderCell(item, columnKey)}</TableCell>
             )}
