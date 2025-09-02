@@ -1,5 +1,5 @@
 'use client';
-import { Card, addToast } from '@heroui/react';
+import { Card, CardBody, CardHeader, addToast } from '@heroui/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect } from 'react';
 
@@ -20,6 +20,7 @@ import Step1 from './signup-fragments/step-1';
 import Step1_TPIN from './signup-fragments/step-1-1';
 import Step2 from './signup-fragments/step-2';
 import Step3 from './signup-fragments/step-3';
+import ProgressStep from '../elements/progress-step';
 
 export const STEPS = [
   'business-registration',
@@ -115,9 +116,6 @@ export default function SignUpForm({
   function handleGotoStart() {
     resetAuthData();
     navigateTo(0);
-  }
-  function goTo(i: number) {
-    navigateTo(i);
   }
 
   function updateAccountDetails(
@@ -294,10 +292,23 @@ export default function SignUpForm({
   // FOR REGISTRATION
 
   return (
-    <Card className="mx-auto w-full flex-auto p-6 sm:max-w-[790px]">
-      <div className="flex flex-col">
+    <Card className="w-full p-2 shadow-none border border-border">
+      <CardHeader className="flex-col items-start">
+        <h2 className={'w-full text-2xl font-semibold text-foreground'}>
+          Create an Account
+        </h2>
+        <p className="text-xs sm:text-sm text-foreground/60">
+          Join the PayBoss family and handle your payments easily!
+        </p>
+      </CardHeader>
+      <CardBody>
+        <ProgressStep
+          className="mt-0"
+          STEPS={[1, 2, 3]}
+          currentTabIndex={currentTabIndex}
+        />
         <form
-          className="mx-auto flex w-full flex-col items-center justify-center gap-4"
+          className="mx-auto lg:min-w-md flex w-full flex-col items-center justify-center gap-4"
           onSubmit={handleCreateAccount}
         >
           <AnimatePresence mode="wait">
@@ -321,6 +332,19 @@ export default function SignUpForm({
           )}
 
           <div className="mt-5 flex w-full items-end justify-center gap-4 md:justify-end">
+            {currentTabIndex > 0 && (
+              <Button
+                className="w-full bg-primary-50 text-primary"
+                variant="flat"
+                color="danger"
+                disabled={isLoading || currentTabIndex === 0}
+                size="lg"
+                type={'button'}
+                onPress={handleGotoStart}
+              >
+                Back
+              </Button>
+            )}
             <Button
               className="w-full"
               color="primary"
@@ -342,7 +366,7 @@ export default function SignUpForm({
             </Button>
           </div>
         </form>
-      </div>
+      </CardBody>
     </Card>
   );
 }

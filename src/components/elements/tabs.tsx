@@ -23,7 +23,7 @@ export default function Tabs({
   const { innerWrapper, button, nav, icon } = classNames || {};
 
   return (
-    <div className={cn('w-full sm:w-auto', className)}>
+    <div className={cn('w-full', className)}>
       <div className="w-full sm:hidden sm:w-auto">
         <label className="sr-only" htmlFor="tabs">
           Select a tab

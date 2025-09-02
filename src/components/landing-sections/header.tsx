@@ -1,10 +1,10 @@
 'use client';
 import {
-  ChatBubbleLeftRightIcon,
-  Squares2X2Icon,
-  UserCircleIcon,
-  UserPlusIcon,
-} from '@heroicons/react/24/outline';
+  MessageSquare as ChatBubbleLeftRightIcon,
+  Grid2X2 as Squares2X2Icon,
+  UserCircle as UserCircleIcon,
+  UserPlus as UserPlusIcon,
+} from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
@@ -17,6 +17,7 @@ import NavIconButton from '@/components/ui/nav-icon-button';
 import useFloatingHeader from '@/hooks/use-floating-header';
 import { BGS_SUPER_MERCHANT_ID } from '@/lib/constants';
 import { cn } from '@/lib/utils';
+import { Divider } from '@heroui/react';
 
 function MobileNavLink({
   href,
@@ -91,7 +92,7 @@ function MobileNavigation({ session }: { session: any }) {
               <MobileNavLink href="/docs">Documentation</MobileNavLink>
               <MobileNavLink href="#why-payboss">Why PayBoss</MobileNavLink>
               <MobileNavLink href="#faqs">FAQs</MobileNavLink>
-              <hr className="m-2 border-slate-300/40" />
+              <Divider className="my-6 h-px" />
               {session ? (
                 <NavLink href="/dashboard">
                   <NavIconButton>

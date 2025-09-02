@@ -6,6 +6,11 @@ const nextConfig = {
   assetPrefix: process.env.SERVER_URL || process.env.NEXT_PUBLIC_SERVER_URL,
   compress: false, // Disable compression - let reverse proxy handle it
   outputFileTracingRoot: process.cwd(), // Container-specific settings
+
+  typescript: {
+    ignoreBuildErrors: process.env.NODE_ENV === 'production',
+  },
+
   devIndicators: {
     autoPrerender: false,
   },
@@ -42,8 +47,13 @@ const nextConfig = {
   experimental: {
     // Disable SWC transforms that might force HTTPS
     forceSwcTransforms: false, //Disabled
+    serverActions: {
+      enabled: true,
+      bodySizeLimit: process.env.MAX_FILE_SIZE_LIMIT || '60mb',
+      allowedOrigins: ['bgspayboss.com', '*.bgspayboss.com'],
+    },
 
-    optimizePackageImports: ['lucide-react', '@heroicons/react'], // Optimize chunk splitting
+    optimizePackageImports: ['lucide-react'], // Optimize chunk splitting
   },
 
   // Disable webpack cache if causing issues

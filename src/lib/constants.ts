@@ -1,12 +1,15 @@
 import {
-  ArrowLeftEndOnRectangleIcon,
-  ArrowRightCircleIcon,
-  ArrowRightStartOnRectangleIcon,
-  CircleStackIcon,
-} from '@heroicons/react/24/outline';
+  ArrowRightCircle as ArrowRightCircleIcon,
+  BanknoteArrowDown,
+  BanknoteArrowUp,
+  Layers as CircleStackIcon,
+} from 'lucide-react';
 
 export const BASE_URL =
   process.env.NEXT_PUBLIC_BASE_URL || process.env.BASE_URL;
+
+export const SERVICES_BASE_URL =
+  process.env.NEXT_PUBLIC_SERVICES_BASE_URL || process.env.SERVICES_BASE_URL;
 
 export const POCKET_BASE_URL =
   process.env.POCKET_BASE_URL || process.env.NEXT_PUBLIC_POCKET_BASE_URL;
@@ -20,8 +23,9 @@ export const WORKSPACE_SESSION =
 
 export const placeHolderImage = '/images/placeholder-image.webp';
 export const DefaultCover = '/images/profile-cover.jpg';
+export const backgroundAuthImage = '/images/background-auth.jpg';
 
-export const MAX_FILE_SIZE = 5 * 1024 * 1024;
+export const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
 export const MONTHS = [
   'January',
@@ -82,8 +86,8 @@ export const QUERY_KEYS = {
   COLLECTION_TRANSACTIONS: 'collections-transactions',
   WORKSPACE_API_KEY: 'workspace-api-key',
   ACTIVE_PREFUND: 'active-prefund-key',
-  BULK_REPORTS: 'disbursement-analytics-reports',
-  COLLECTION_REPORTS: 'collections-analytics-reports',
+  COLLECTION_REPORTS: 'collections-analytics',
+  DISBURSEMENTS_REPORTS: 'disbursement-analytics',
   API_COLLECTIONS_REPORTS: 'api-collection-reports',
   API_COLLECTIONS: 'api-transactions',
   TILL_COLLECTIONS_REPORTS: 'till-collection-reports',
@@ -221,6 +225,7 @@ export const TRANSACTION_STATUS_COLOR_MAP = {
   // SOLID GREEN
   processed: 'from-[#23C760] to-[#23C760] text-white',
   paid: 'from-[#23C760] to-[#23C760] text-white',
+  prefunded: 'from-[#23C760] to-[#23C760] text-white',
 };
 
 export const SERVICE_PROVIDER_COLOR_MAP = {
@@ -231,43 +236,18 @@ export const SERVICE_PROVIDER_COLOR_MAP = {
 };
 
 export const TASK_TYPE: { [x: string]: any } = {
-  // Call: {
-  //   icon: <DevicePhoneMobileIcon className="h-5 w-5" />,
-  //   color: 'violet-800',
-  //   label: 'Call',
-  // },
-  // Task: {
-  //   icon: <DocumentArrowDownIcon className="h-5 w-5" />,
-  //   color: 'orange-900',
-  //   label: 'Task',
-  // },
-  // Note: {
-  //   icon: <PencilSquareIcon className="h-5 w-5" />,
-  //   color: 'orange-900',
-  //   label: 'Note',
-  // },
-  // Email: {
-  //   icon: <InboxArrowDownIcon className="h-5 w-5" />,
-  //   color: 'cyan-900',
-  //   label: 'Email',
-  // },
-  // Tag: {
-  //   icon: <TagIcon className="h-5 w-5" />,
-  //   color: 'black/60',
-  //   label: 'Tag',
-  // },
   debit: {
-    icon: ArrowRightStartOnRectangleIcon,
+    icon: BanknoteArrowDown,
     color: 'red-500',
     label: 'Debit',
   },
   credit: {
-    icon: ArrowLeftEndOnRectangleIcon,
+    icon: BanknoteArrowUp,
     color: 'green-500',
     label: 'Credit',
   },
   Deposit: {
-    icon: ArrowLeftEndOnRectangleIcon,
+    icon: BanknoteArrowUp,
     color: 'green-500',
     label: 'Deposit',
   },

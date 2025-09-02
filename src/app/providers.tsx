@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import { ThemeProvider as NextThemesProvider } from 'next-themes';
 import { PropsWithChildren, useEffect, useState } from 'react';
 
+
 import FirstLogin from '@/components/elements/first-login';
 import ScreenLock, {
   IdleTimerContainer,

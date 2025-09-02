@@ -1,6 +1,9 @@
 'use client';
 
-import { CheckBadgeIcon, XCircleIcon } from '@heroicons/react/24/outline';
+import {
+  BadgeCheck as CheckBadgeIcon,
+  XCircle as XCircleIcon,
+} from 'lucide-react';
 import { Image, useDisclosure, addToast } from '@heroui/react';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
@@ -117,7 +120,7 @@ export default function MobileMoneyForm({ checkoutData }: any) {
     if (response?.success) {
       addToast({
         title: 'Mobile Payment',
-        description: `Pin prompt sent to${formData?.phoneNumber}`,
+        description: `Pin prompt sent to ${formData?.phoneNumber}`,
         color: 'success',
       });
       setPaymentRefID(response?.data?.transactionID);
@@ -177,7 +180,7 @@ export default function MobileMoneyForm({ checkoutData }: any) {
                 checkOperator(e.target.value);
               }}
             />
-            <span className="absolute right-0 top-6 h-full w-24 px-4">
+            <span className="absolute right-0 top-1/3 h-full w-24 px-4">
               {Boolean(operatorLogo) && (
                 <Image
                   alt="logo"
@@ -193,26 +196,6 @@ export default function MobileMoneyForm({ checkoutData }: any) {
             </small>
           </div>
         </div>
-
-        {/* <div>
-          <label
-            className="block text-sm font-medium leading-6 text-foreground/80"
-            htmlFor="narration"
-          >
-            Payment Description
-          </label>
-          <div className="">
-            <textarea
-              required
-              className="block w-full rounded-md border-0 py-1.5 p-2 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-primary/80 sm:text-sm sm:leading-6"
-              onChange={handleChange}
-              value={formData?.narration}
-              id="narration"
-              name="narration"
-              rows={2}
-            />
-          </div>
-        </div> */}
 
         <Button
           className={'w-full'}
@@ -230,6 +213,7 @@ export default function MobileMoneyForm({ checkoutData }: any) {
         removeActionButtons
         backdrop="blur"
         className={'max-w-max'}
+        placement="center"
         onClose={
           transaction?.status == 'PENDING'
             ? () => {
@@ -246,12 +230,12 @@ export default function MobileMoneyForm({ checkoutData }: any) {
         isOpen={isOpen}
         size="sm"
       >
-        <div className="flex flex-col gap-4 flex-1 justify-center items-center max-w-max m-auto p-4 pb-6">
+        <div className="flex flex-col gap-4 flex-1 py-16 justify-center items-center max-w-max m-auto p-4 pb-6">
           <div className="aspect-square flex justify-center items-center mx-auto mb-4 max-w-xs">
             {transaction?.status == 'SUCCESSFUL' ? (
-              <CheckBadgeIcon className="w-32 text-success" />
+              <CheckBadgeIcon className="w-32 h-32 aspect-square text-success" />
             ) : transaction?.status == 'FAILED' ? (
-              <XCircleIcon className="w-32 text-danger" />
+              <XCircleIcon className="w-32 h-32 aspect-square text-danger" />
             ) : (
               <Spinner size={100} />
             )}

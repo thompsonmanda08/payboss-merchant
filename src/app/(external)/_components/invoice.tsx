@@ -1,6 +1,9 @@
 'use client';
 
-import { CloudArrowDownIcon, PrinterIcon } from '@heroicons/react/24/outline';
+import {
+  CloudDownload as CloudArrowDownIcon,
+  Printer as PrinterIcon,
+} from 'lucide-react';
 import { Link, RadioGroup, useDisclosure } from '@heroui/react';
 import { parseDate, getLocalTimeZone } from '@internationalized/date';
 import { useDateFormatter } from '@react-aria/i18n';
@@ -76,6 +79,8 @@ export default function Invoice({
 
   const isInvalidAmount = amount > invoice?.dueAmount || amount < 1;
 
+  console.log(invoice);
+
   return (
     <>
       <div
@@ -105,6 +110,7 @@ export default function Invoice({
             <div className="text-gray-700">
               <div className="uppercase text-sm max-w-[100px] font-bold h-16 ">
                 <Logo
+                  href="#"
                   className={'object-contain w-full h-full'}
                   src={invoice?.from?.logo || '/images/payboss-logo-light.png'}
                 />
@@ -121,7 +127,7 @@ export default function Invoice({
             <Button
               size="sm"
               startContent={<PrinterIcon className="h-5 w-5" />}
-              variant="faded"
+              variant="flat"
               onPress={handlePrint}
             >
               Print
@@ -222,7 +228,7 @@ export default function Invoice({
                   Balance
                 </td>
                 <td className="pb-4 pt-2 px-4 text-right font-bold">
-                  {formatCurrency(invoice?.dueAmount)}
+                  {formatCurrency(parseFloat(invoice?.dueAmount))}
                 </td>
               </tr>
             </tfoot>

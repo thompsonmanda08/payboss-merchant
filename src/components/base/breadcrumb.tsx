@@ -1,5 +1,5 @@
 'use client';
-import { ChevronRightIcon } from '@heroicons/react/24/outline';
+import { ChevronRight as ChevronRightIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
@@ -22,6 +22,16 @@ export default function BreadCrumbLinks() {
       )?.workspace;
 
       pathArr[2] = String(workspace);
+    }
+    /***************************************************************** */
+
+    /********************* BATCH NAME ********************** */
+    if (
+      pathArr.length > 2 &&
+      pathArr.includes('disbursements') &&
+      pathArr.includes('batch')
+    ) {
+      pathArr[5] = 'Batch Details';
     }
     /***************************************************************** */
 
