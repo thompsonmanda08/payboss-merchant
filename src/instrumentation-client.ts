@@ -1,10 +1,12 @@
 import * as Sentry from '@sentry/nextjs';
 
+const isDevelopment =
+  process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test';
+
 Sentry.init({
-  dsn:
-    process.env.NODE_ENV == 'production'
-      ? process.env.SENTRY_DNS || process.env.NEXT_PUBLIC_SENTRY_DNS
-      : process.env.SENTRY_DEV_DNS || process.env.NEXT_PUBLIC_SENTRY_DEV_DNS,
+  dsn: isDevelopment
+    ? process.env.SENTRY_DEV_DNS || process.env.NEXT_PUBLIC_SENTRY_DEV_DNS
+    : process.env.SENTRY_DNS || process.env.NEXT_PUBLIC_SENTRY_DNS,
 
   // Add optional integrations for additional features
   integrations: [Sentry.replayIntegration()],
@@ -23,7 +25,7 @@ Sentry.init({
   replaysOnErrorSampleRate: 1.0,
 
   // Setting this option to true will print useful information to the console while you're setting up Sentry.
-  debug: false,
+  debug: isDevelopment,
 });
 
 export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;

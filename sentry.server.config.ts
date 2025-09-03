@@ -4,8 +4,11 @@
 
 import * as Sentry from '@sentry/nextjs';
 
+const isDevelopment =
+  process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test';
+
 Sentry.init({
-  dsn: 'http://75ab8f25d74edc32ba7ad130c98e4a11@10.51.74.29:9000/2',
+  dsn: isDevelopment ? process.env.SENTRY_DEV_DNS : process.env.SENTRY_DNS,
 
   // Define how likely traces are sampled. Adjust this value in production, or use tracesSampler for greater control.
   tracesSampleRate: 1,
@@ -14,5 +17,7 @@ Sentry.init({
   enableLogs: true,
 
   // Setting this option to true will print useful information to the console while you're setting up Sentry.
-  debug: false,
+  debug: isDevelopment,
+
+  environment: isDevelopment ? 'development' : 'production',
 });

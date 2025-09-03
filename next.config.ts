@@ -1,6 +1,9 @@
 import { withSentryConfig } from '@sentry/nextjs';
 import { NextConfig } from 'next';
 
+const isDevelopment =
+  process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test';
+
 const nextConfig = {
   output: 'standalone',
   assetPrefix: process.env.SERVER_URL || process.env.NEXT_PUBLIC_SERVER_URL,
@@ -8,7 +11,7 @@ const nextConfig = {
   outputFileTracingRoot: process.cwd(), // Container-specific settings
 
   typescript: {
-    ignoreBuildErrors: process.env.NODE_ENV === 'production',
+    ignoreBuildErrors: !isDevelopment,
   },
 
   devIndicators: {
@@ -141,8 +144,13 @@ export default withSentryConfig(nextConfig, {
   // https://www.npmjs.com/package/@sentry/webpack-plugin#options
 
   org: 'sentry',
-  project: 'merchant-web-portal',
-  sentryUrl: process.env.SENTRY_URL,
+  project: isDevelopment ? 'merchant-web-portal' : 'prod-merchant-web-portal',
+  sentryUrl: isDevelopment
+    ? process.env.SENTRY_DEV_URL
+    : process.env.SENTRY_URL,
+  authToken: isDevelopment
+    ? process.env.SENTRY_DEV_AUTH_TOKEN
+    : process.env.SENTRY_AUTH_TOKEN,
 
   // Only print logs for uploading source maps in CI
   silent: !process.env.CI,
@@ -158,6 +166,11 @@ export default withSentryConfig(nextConfig, {
   // Note: Check that the configured route will not match with your Next.js middleware, otherwise reporting of client-
   // side errors will fail.
   tunnelRoute: '/monitoring',
+  // tunnelRoute: true, // Generates a random route for each build (recommended)
+
+  reactComponentAnnotation: {
+    enabled: true,
+  },
 
   // Automatically tree-shake Sentry logger statements to reduce bundle size
   disableLogger: true,
