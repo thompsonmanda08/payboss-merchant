@@ -1,14 +1,21 @@
 import { withSentryConfig } from '@sentry/nextjs';
+import withBundleAnalyzer from '@next/bundle-analyzer';
 import { NextConfig } from 'next';
 
 const isDevelopment =
   process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test';
+
+const bundleAnalyzer = withBundleAnalyzer({
+  enabled: process.env.ANALYZE === 'true',
+});
 
 const nextConfig = {
   output: 'standalone',
   assetPrefix: process.env.SERVER_URL || process.env.NEXT_PUBLIC_SERVER_URL,
   compress: false, // Disable compression - let reverse proxy handle it
   outputFileTracingRoot: process.cwd(), // Container-specific settings
+  // Enable SWC minification (faster, smaller)
+  swcMinify: true,
 
   typescript: {
     ignoreBuildErrors: !isDevelopment,
@@ -59,16 +66,26 @@ const nextConfig = {
     optimizePackageImports: ['lucide-react'], // Optimize chunk splitting
   },
 
-  // Disable webpack cache if causing issues
+  // Updated webpack config to address the serialization warning
   webpack: (config, { dev, isServer }) => {
-    if (dev) {
-      config.cache = false;
+    // Configure cache properly to avoid serialization warnings
+    if (!dev) {
+      config.cache = {
+        type: 'filesystem',
+        compression: 'gzip',
+        maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
+        // This helps with large string serialization
+        store: 'pack',
+        buildDependencies: {
+          config: [__filename],
+        },
+      };
     }
 
     if (!isServer) {
       config.optimization.splitChunks = {
         chunks: 'all',
-        maxSize: 500000, // Increase max size to reduce chunk count
+        maxSize: 244000, // Reduce max size to avoid large string serialization
         cacheGroups: {
           default: false,
           vendors: false,
@@ -77,6 +94,7 @@ const nextConfig = {
             chunks: 'all',
             test: /node_modules/,
             priority: 20,
+            maxSize: 244000, // Keep chunks smaller
           },
           common: {
             name: 'common',
@@ -85,6 +103,7 @@ const nextConfig = {
             priority: 10,
             reuseExistingChunk: true,
             enforce: true,
+            maxSize: 244000, // Keep chunks smaller
           },
         },
       };
@@ -139,7 +158,7 @@ const nextConfig = {
   },
 } as NextConfig;
 
-export default withSentryConfig(nextConfig, {
+const sentryConfig = withSentryConfig(nextConfig, {
   // For all available options, see:
   // https://www.npmjs.com/package/@sentry/webpack-plugin#options
 
@@ -162,11 +181,7 @@ export default withSentryConfig(nextConfig, {
   widenClientFileUpload: true,
 
   // Route browser requests to Sentry through a Next.js rewrite to circumvent ad-blockers.
-  // This can increase your server load as well as your hosting bill.
-  // Note: Check that the configured route will not match with your Next.js middleware, otherwise reporting of client-
-  // side errors will fail.
   tunnelRoute: '/monitoring',
-  // tunnelRoute: true, // Generates a random route for each build (recommended)
 
   reactComponentAnnotation: {
     enabled: true,
@@ -175,9 +190,8 @@ export default withSentryConfig(nextConfig, {
   // Automatically tree-shake Sentry logger statements to reduce bundle size
   disableLogger: true,
 
-  // Enables automatic instrumentation of Vercel Cron Monitors. (Does not yet work with App Router route handlers.)
-  // See the following for more information:
-  // https://docs.sentry.io/product/crons/
-  // https://vercel.com/docs/cron-jobs
   automaticVercelMonitors: true,
 });
+
+// Apply bundle analyzer wrapper properly with ES modules
+export default bundleAnalyzer(sentryConfig);
