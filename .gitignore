@@ -49,3 +49,6 @@ next-env.d.ts
 .env.sentry-build-plugin
 yarn.lock
 bun.lock
+
+src/app/sentry-debug/page.tsx
+src/app/api/sentry-example-api/route.ts
