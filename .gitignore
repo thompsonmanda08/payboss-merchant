@@ -52,3 +52,5 @@ bun.lock
 
 src/app/sentry-debug/page.tsx
 src/app/api/sentry-example-api/route.ts
+src\app\api\sentry-example-api
+src/app/sentry-example-page/page.tsx
