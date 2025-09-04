@@ -351,13 +351,13 @@ export default function CheckoutConfig({
               >
                 {Object.keys(configData).length > 0 ? (
                   <TableRow key="checkout-url-row">
-                    <TableCell className="font-bold">
+                    <TableCell className="font-bold text-foreground">
                       {configData?.display_name}
                     </TableCell>
                     <TableCell className="flex gap-1">
                       {configData?.display_name ? (
                         <>
-                          <span className="flex items-center gap-4 font-medium">
+                          <span className="flex items-center text-foreground gap-4 font-medium">
                             {unmaskURL
                               ? configData?.url
                               : maskString(configData?.url, 0, 60)}
