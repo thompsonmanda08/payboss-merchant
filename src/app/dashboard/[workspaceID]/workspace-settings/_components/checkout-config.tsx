@@ -285,9 +285,8 @@ export default function CheckoutConfig({
             <Dropdown>
               <DropdownTrigger>
                 <Button
-                  color="primary"
-                  startContent={<Cog6ToothIcon className="h-6 w-6" />}
-                  variant="faded"
+                  size="sm"
+                  startContent={<Cog6ToothIcon className="h-5 w-5" />}
                   // isLoading={initLoading}
                   loadingText={'Please wait...'}
                 >
