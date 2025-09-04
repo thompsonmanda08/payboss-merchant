@@ -71,7 +71,8 @@ export default function CheckoutConfig({
   const { data: checkoutResponse, isLoading: isLoadingConfig } =
     useWorkspaceCheckout(workspaceID);
 
-  const { data: workspaceInit } = useWorkspaceInit(workspaceID);
+  const { data: workspaceInit, isLoading: isLoadingInit } =
+    useWorkspaceInit(workspaceID);
   const permissions = workspaceInit?.data?.workspacePermissions;
 
   const configData = checkoutResponse?.data || {};
@@ -287,8 +288,7 @@ export default function CheckoutConfig({
                 <Button
                   size="sm"
                   startContent={<Cog6ToothIcon className="h-5 w-5" />}
-                  // isLoading={initLoading}
-                  loadingText={'Please wait...'}
+                  isDisabled={isLoadingInit}
                 >
                   Menu
                 </Button>
