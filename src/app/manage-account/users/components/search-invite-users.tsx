@@ -47,7 +47,7 @@ function SearchOrInviteUsers({
             chevronIcon: 'text-foreground/50',
             dropdownItem: 'w-[260px]',
             trigger:
-              'rounded-none border-px h-auto border border-input bg-transparent p-2 px-3 min-w-[110px]',
+              'rounded-none border-px h-auto border border-divider bg-transparent p-2 px-3 min-w-[110px]',
           }}
           dropdownItems={['admin']}
           selectedKeys={selectedKeys}

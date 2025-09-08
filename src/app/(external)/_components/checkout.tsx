@@ -34,7 +34,7 @@ export default function Checkout({ checkoutData }: { checkoutData: any }) {
   return (
     <div className="container px-0 sm:px-4 md:px-8 lg:px-12 max-w-5xl">
       <div className="flex flex-col lg:flex-row gap-6 w-full">
-        <Card className="shadow-none border-1 border-border w-full lg:max-w-lg p-4 overflow-hidden">
+        <Card className="shadow-none border-1 border-divider w-full lg:max-w-lg p-4 overflow-hidden">
           <CardHeader className="flex-col items-start">
             <h4 className="text-large font-bold">Payment Method</h4>
             <small className="text-default-500 text-xs">
@@ -86,7 +86,7 @@ export default function Checkout({ checkoutData }: { checkoutData: any }) {
           </CardBody>
         </Card>
 
-        <Card className="shadow-none border-1 border-border overflow-hidden p-4 w-full lg:max-w-md max-h-fit">
+        <Card className="shadow-none border-1 border-divider overflow-hidden p-4 w-full lg:max-w-md max-h-fit">
           <CardHeader className="flex-col items-start">
             <h4 className="text-large font-bold">Payment Summary</h4>
             <small className="text-default-500 text-xs">

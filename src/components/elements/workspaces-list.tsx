@@ -1,6 +1,6 @@
 'use client';
 import { Plus as PlusIcon } from 'lucide-react';
-import { Alert, Link, useDisclosure } from '@heroui/react';
+import { Alert, Card, Link, useDisclosure } from '@heroui/react';
 import {
   Popover,
   PopoverContent,
@@ -12,7 +12,6 @@ import { usePathname } from 'next/navigation';
 import { useMemo, useState } from 'react';
 
 import { createNewWorkspace } from '@/app/_actions/merchant-actions';
-import Card from '@/components/base/custom-card';
 import EmptyLogs from '@/components/base/empty-logs';
 import { Button } from '@/components/ui/button';
 import OverlayLoader from '@/components/ui/overlay-loader';
@@ -142,7 +141,7 @@ function WorkspacesList({
 
   return (
     <>
-      <Card className={cn('gap-6 min-h-[450px]', className)}>
+      <Card className={cn('gap-6 min-h-[450px] p-5', className)}>
         {showHeader && (
           <div className="flex justify-between gap-8">
             <div>
@@ -208,7 +207,7 @@ function WorkspacesList({
                 {Array.from({ length }, (_, index) => (
                   <div
                     key={index}
-                    className="border border-border rounded-lg p-4 flex items-center justify-between animate-pulse"
+                    className="border border-divider rounded-lg p-4 flex items-center justify-between animate-pulse"
                   >
                     <div className="flex items-center space-x-4">
                       <div className="bg-primary-100 h-16 w-16 rounded-md" />

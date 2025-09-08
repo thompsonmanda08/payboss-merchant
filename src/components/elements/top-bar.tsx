@@ -150,7 +150,7 @@ export function AvatarDropdown({
       classNames={{
         base: 'before:bg-default-200 mr-5 min-w-60 dark:shadow-foreground ', // change arrow background
         content: cn(
-          'p-0 border-sm border-divider bg-card border-[1px] border-border',
+          'p-0 border-sm border-divider bg-card border-[1px] border-divider',
           {
             'bg-card/80 backdrop-blur-md': isProfile,
           },

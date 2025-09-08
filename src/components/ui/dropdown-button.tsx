@@ -44,7 +44,7 @@ export default function DropdownButton({
       <DropdownTrigger>
         <Button
           className={cn(
-            'border-[1px]] mb-1 h-auto max-h-[60px] w-full items-center justify-start border-border border hover:border-primary bg-transparent p-2 capitalize',
+            'border-[1px]] mb-1 h-auto max-h-[60px] w-full items-center justify-start border-divider border hover:border-primary bg-transparent p-2 capitalize',
             trigger,
           )}
           isDisabled={isDisabled}
@@ -71,7 +71,7 @@ export default function DropdownButton({
           <DropdownItem
             key={item?.key}
             className={cn(
-              'group w-[260px] hover:bg-primary/10 hover:text-primary dark:hover:bg-default focus:bg-primary/10 dark:data-[hover=true]:border-primary/10 data-[hover=true]:border-border data-[hover=true]:bg-primary/10 data-[hover=true]:text-primary overflow-visible',
+              'group w-[260px] hover:bg-primary/10 hover:text-primary dark:hover:bg-default focus:bg-primary/10 dark:data-[hover=true]:border-primary/10 data-[hover=true]:border-divider data-[hover=true]:bg-primary/10 data-[hover=true]:text-primary overflow-visible',
               {
                 'text-danger': item?.key === 'delete',
               },
@@ -122,7 +122,7 @@ export default function DropdownButton({
                         key={subItem.key || index}
                         // as={Link}
                         // href={subItem?.href}
-                        className="group my-auto h-14 items-start justify-start gap-2 rounded-md bg-transparent p-2 text-medium text-foreground/70 hover:bg-primary/10 hover:text-primary focus:bg-primary/10 data-[hover=true]:border-border data-[hover=true]:bg-primary/10 data-[hover=true]:text-primary dark:hover:bg-default dark:data-[hover=true]:border-primary/10"
+                        className="group my-auto h-14 items-start justify-start gap-2 rounded-md bg-transparent p-2 text-medium text-foreground/70 hover:bg-primary/10 hover:text-primary focus:bg-primary/10 data-[hover=true]:border-divider data-[hover=true]:bg-primary/10 data-[hover=true]:text-primary dark:hover:bg-default dark:data-[hover=true]:border-primary/10"
                         startContent={
                           subItem?.Icon ? (
                             <subItem.Icon className={cn(iconClasses, 'mt-1')} />

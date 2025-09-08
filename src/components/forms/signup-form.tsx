@@ -292,7 +292,7 @@ export default function SignUpForm({
   // FOR REGISTRATION
 
   return (
-    <Card className="w-full p-2 shadow-none border border-border">
+    <Card className="w-full p-2 shadow-none border border-divider">
       <CardHeader className="flex-col items-start">
         <h2 className={'w-full text-2xl font-semibold text-foreground'}>
           Create an Account

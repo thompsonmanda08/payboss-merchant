@@ -308,7 +308,7 @@ function Wallet({
                 />
                 <div
                   className={cn(
-                    'flex w-full flex-col gap-y-4 p-[25px] lg:border lg:border-y-0 lg:border-l-0 lg:border-border',
+                    'flex w-full flex-col gap-y-4 p-[25px] lg:border lg:border-y-0 lg:border-l-0 lg:border-divider',
                   )}
                 >
                   <div className="flex flex-col gap-4" role="pre-fund-wallet">

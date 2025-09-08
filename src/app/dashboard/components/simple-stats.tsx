@@ -28,7 +28,7 @@ function SimpleStats({
   return (
     <Card
       className={
-        'flex-1 flex-row items-center justify-between shadow-none border-border rounded-2xl'
+        'flex-1 flex-row items-center justify-between shadow-none border-divider rounded-2xl'
       }
     >
       <div className="flex flex-col gap-3">

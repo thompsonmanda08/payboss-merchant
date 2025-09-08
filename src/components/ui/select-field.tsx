@@ -82,7 +82,7 @@ function SelectField({
             ),
             trigger: cn(
               cn(
-                'focus:border-1 focus:border-primary/70 focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/30 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50 flex h-10 w-full rounded-md border border-input focus-active:border-primary bg-transparent text-sm data-[focus=true]:border-primary data-[open=true]:border-primary capitalize data-[hover=true]:border-primary/70',
+                'focus:border-1 focus:border-primary/70 focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/30 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50 flex h-10 w-full rounded-md border border-divider focus-active:border-primary bg-transparent text-sm data-[focus=true]:border-primary data-[open=true]:border-primary capitalize data-[hover=true]:border-primary/70',
                 classNames?.trigger,
               ),
               // {

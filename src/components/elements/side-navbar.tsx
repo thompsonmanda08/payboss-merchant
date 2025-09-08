@@ -355,7 +355,7 @@ function SideNavBar({ user }: { user: User }) {
       </Button>
       <div
         className={cn(
-          'h-full hidden w-[380px] lg:flex border-r border-border',
+          'h-full hidden w-[380px] lg:flex border-r border-divider',
           {
             'flex ': openMobileMenu,
           },

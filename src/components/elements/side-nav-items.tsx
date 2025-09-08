@@ -170,7 +170,7 @@ export default function SideNavItems({
         )}
       </ul>
 
-      <div className="py-6 border-t border-border mb-4 w-full">
+      <div className="py-6 border-t border-divider mb-4 w-full">
         <div className="relative">
           <div className="absolute inset-0 bg-gradient-to-br from-pink-400 via-purple-400 to-blue-400 rounded-2xl opacity-90 shadow-xl shadow-purple-500/25" />
           <div className="relative bg-card dark:bg-primary/50 backdrop-blur-sm rounded-2xl p-4 m-1 shadow-lg">

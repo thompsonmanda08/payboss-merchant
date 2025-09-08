@@ -76,8 +76,10 @@ export default heroui({
           DEFAULT: '#ed6b22',
           foreground: '#ffffff',
         },
+        
         divider: '#e7e5e4', // Warm stone-200
         focus: '#1B64CE', // Keep primary focus color
+        
       },
     },
     dark: {

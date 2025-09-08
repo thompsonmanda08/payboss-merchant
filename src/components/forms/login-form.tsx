@@ -85,7 +85,7 @@ function LoginForm() {
   }, [loginDetails]);
 
   return (
-    <Card className="mx-auto w-full max-w-sm p-5 shadow-none border border-border">
+    <Card className="mx-auto w-full max-w-sm p-5 shadow-none border border-divider">
       <CardHeader className="flex-col px-0 mb-2 items-start">
         <div className="flex flex-col items-start ">
           <h2 className={'w-full text-2xl font-semibold text-foreground'}>
