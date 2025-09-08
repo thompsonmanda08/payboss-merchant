@@ -15,7 +15,8 @@ const nextConfig = {
   compress: false, // Disable compression - let reverse proxy handle it
   outputFileTracingRoot: process.cwd(), // Container-specific settings
   // Enable SWC minification (faster, smaller)
-  swcMinify: true,
+
+  
 
   typescript: {
     ignoreBuildErrors: !isDevelopment,
@@ -46,6 +47,7 @@ const nextConfig = {
     ],
   },
   turbopack: {
+    
     rules: {
       // "*.svg": {
       //   loaders: ["@svgr/webpack"],
@@ -55,6 +57,7 @@ const nextConfig = {
   },
 
   experimental: {
+    
     // Disable SWC transforms that might force HTTPS
     forceSwcTransforms: false, //Disabled
     serverActions: {
