@@ -82,24 +82,24 @@ export default heroui({
     },
     dark: {
       colors: {
-        // default: {
-        //   DEFAULT: '#434349',
-        //   '50': '#f7f7f8',
-        //   '100': '#eeeef0',
-        //   '200': '#dadadd',
-        //   '300': '#babbbf',
-        //   '400': '#94959c',
-        //   '500': '#767681',
-        //   '600': '#606169',
-        //   '700': '#4e4e56',
-        //   '800': '#434349',
-        //   '900': '#3b3c3f',
-        // },
+        default: {
+          DEFAULT: '#434349',
+          '50': '#f7f7f8',
+          '100': '#eeeef0',
+          '200': '#dadadd',
+          '300': '#babbbf',
+          '400': '#94959c',
+          '500': '#767681',
+          '600': '#606169',
+          '700': '#4e4e56',
+          '800': '#434349',
+          '900': '#3b3c3f',
+        },
 
-        // background: {
-        //   DEFAULT: '#0f1010',
-        //   foreground: '#fcfcfc',
-        // },
+        background: {
+          DEFAULT: '#0f1010',
+          foreground: '#fcfcfc',
+        },
 
         primary: {
           50: '#0c1629', // Very dark blue for dark mode
