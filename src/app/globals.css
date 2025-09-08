@@ -5,44 +5,27 @@
 @source '../../node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx}';
 
 :root {
-  --radius: 0.65rem;
-
-  /* Background and foreground */
-  --background: oklch(0.9911 0 0);
+  /* --background: oklch(0.9911 0 0);
   --foreground: oklch(0.1719 0.0016 197);
-
-  /* Card components */
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.15 0.005 220);
-
-  /* Popover components */
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.15 0.005 220);
-
-  /* Primary color (blue) - converted from rgb(27 100 206) */
   --primary: oklch(0.47 0.19 263);
   --primary-foreground: oklch(1 0 0);
-
-  /* Secondary color (orange) - converted from rgb(237 107 34) */
   --secondary: oklch(0.68 0.15 45);
   --secondary-foreground: oklch(1 0 0);
-
-  /* Muted variants */
   --muted: oklch(0.96 0.005 220);
   --muted-foreground: oklch(0.55 0.015 220);
-
-  /* Accent (using secondary color) */
   --accent: oklch(0.68 0.15 45);
   --accent-foreground: oklch(1 0 0);
-
-  /* Destructive/error states */
   --destructive: oklch(0.58 0.25 27);
   --destructive-foreground: oklch(1 0 0);
-
-  /* Borders and inputs */
   --border: oklch(92.797% 0.00011 271.152);
   --input: oklch(87.61% 0.0001 271.152);
-  --ring: oklch(0.47 0.19 263);
+  --ring: oklch(0.47 0.19 263); */
+
+  --radius: 0.65rem;
 
   /* Chart colors using your primary/secondary palette */
   --chart-1: oklch(0.47 0.19 263); /* Primary blue */
@@ -64,41 +47,25 @@
 
 .dark {
   /* Dark mode backgrounds */
-  --background: oklch(0.12 0.005 220);
+  /* --background: oklch(0.12 0.005 220);
   --foreground: oklch(0.98 0 0);
-
-  /* Dark card components */
   --card: oklch(0.2103 0.0059 285.89);
   --card-foreground: oklch(0.98 0 0);
-
-  /* Dark popover components */
   --popover: oklch(0.2103 0.0059 285.89);
   --popover-foreground: oklch(0.98 0 0);
-
-  /* Dark primary (lighter blue for better contrast) */
   --primary: oklch(0.65 0.22 263);
   --primary-foreground: oklch(0.98 0 0);
-
-  /* Dark secondary (lighter orange for better contrast) */
   --secondary: oklch(0.75 0.18 45);
   --secondary-foreground: oklch(0.12 0.005 220);
-
-  /* Dark muted variants */
   --muted: oklch(0.22 0.008 220);
   --muted-foreground: oklch(0.7 0.015 220);
-
-  /* Dark accent */
   --accent: oklch(0.75 0.18 45);
   --accent-foreground: oklch(0.12 0.005 220);
-
-  /* Dark destructive states */
   --destructive: oklch(0.7 0.19 22);
   --destructive-foreground: oklch(0.98 0 0);
-
-  /* Dark borders and inputs */
   --border: oklch(1 0 0 / 15%);
   --input: oklch(1 0 0 / 20%);
-  --ring: oklch(0.65 0.22 263);
+  --ring: oklch(0.65 0.22 263); */
 
   /* Dark chart colors */
   --chart-1: oklch(0.65 0.22 263); /* Lighter primary blue */
@@ -139,7 +106,7 @@
   --spacing-16: 4rem;
   --spacing-20: 5rem;
 
-  --color-background: var(--background);
+  /* --color-background: var(--background);
   --color-foreground: var(--foreground);
 
   --color-card: var(--card);
@@ -165,7 +132,7 @@
 
   --color-border: var(--border);
   --color-input: var(--input);
-  --color-ring: var(--ring);
+  --color-ring: var(--ring); */
 
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -176,7 +143,7 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    /* @apply border-border outline-ring/50; */
   }
   body {
     @apply bg-background text-foreground m-0 p-0;
